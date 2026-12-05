@@ -6480,6 +6480,8 @@ if(window.__loyaltyRewardSyncV1)return;window.__loyaltyRewardSyncV1=true;
 var TARGET=5,VALUE=50000;
 function key(n){return String(n||"").toLowerCase().replace(/\s*\(booking\)\s*$/i,"").replace(/\s+/g," ").trim().replace(/[.#$\/\[\]]/g,"_")}
 function clean(n){return String(n||"").replace(/\s*\(Booking\)\s*$/i,"").trim()}
+function isVs(n){return/\s+vs\.?\s+/i.test(String(n||""))}
+function baseTim(n){return String(n||"").split(/\s+vs\.?\s+/i)[0].replace(/\s*\(Booking\)\s*$/i,"").trim()}
 function gc(){return window.__sandagaGlobalCache||null}
 function isMember(s){return /^member$/i.test(String(s||"").trim())}
 var WINDOW_DAYS=30;
@@ -6506,7 +6508,7 @@ function paidInfo(ps,metode,jumlah){
   return[true,"metode "+(m||"-")];
 }
 function compute(pem,bk){
-  var poin={},nama={},seen={},used={},log=[],total=0,mem=memberKeys(),usedSeen={};
+  var poin={},nama={},seen={},used={},last={},log=[],total=0,mem=memberKeys(),usedSeen={};
   Object.keys(pem||{}).forEach(function(id){
     var p=pem[id];if(!p)return;
     var ket=String(p.ket||"");if(ket.toLowerCase().indexOf("pelunasan")<0)return;
@@ -6517,6 +6519,7 @@ function compute(pem,bk){
     var tgl=String(p.tgl||"");
     function row(n,ok,why){log.push({tim:clean(n),k:key(n),tgl:tgl,jam:jam,ok:ok,why:why})}
     function give(n,st,pi){
+      n=baseTim(n);
       if(!n){return}
       if(p.batal||p.cancel||p.dibatalkan){row(n,false,"dibatalkan");return}
       if(isMember(st)){row(n,false,"status Member");return}
@@ -6524,7 +6527,7 @@ function compute(pem,bk){
       if(!pi[0]){row(n,false,pi[1]);return}
       var k=key(n),sk=tgl+"|"+jam+"|"+k;
       if(seen[sk]){row(n,false,"duplikat jadwal yang sama");return}
-      seen[sk]=1;poin[k]=(poin[k]||0)+1;if(!nama[k])nama[k]=clean(n);row(n,true,"lunas non-member")
+      seen[sk]=1;poin[k]=(poin[k]||0)+1;if(!nama[k])nama[k]=clean(n);var lt=tgl.slice(0,10)+" "+(jam||"00:00");if(!last[k]||lt>last[k])last[k]=lt;row(n,true,"lunas non-member")
     }
     var n1=p.timNamaBersih||String(ket).replace(/^Pelunasan\s+/i,"").replace(/\s*\(.*$/,"");
     give(n1,p.status1,paidInfo(p.paymentStatus1,p.metode1||p.metode,p.jumlah1!=null?p.jumlah1:p.jumlah));
@@ -6543,7 +6546,7 @@ function compute(pem,bk){
       if(!inWin(lg[id]))return;var uk=k+"|"+id;if(usedSeen[uk])return;usedSeen[uk]=1;used[k]=(used[k]||0)+1;
     });
   });
-  return{poin:poin,nama:nama,used:used,log:log,total:total};
+  return{poin:poin,nama:nama,used:used,last:last,log:log,total:total};
 }
 var fb=null,cache=null,lastPem=null,lastBk=null,pending=false,busy=false,lastRes=null,lastMsg="",lastDay=todayStr();
 function toast(msg,err){try{var t=document.createElement("div");t.textContent=msg;t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483647;padding:10px 16px;border-radius:14px;font:800 12px system-ui;color:#fff;background:"+(err?"#b91c1c":"#15803d")+";box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center";document.body.appendChild(t);setTimeout(function(){t.remove()},err?9000:3500)}catch(e){}}
@@ -6553,10 +6556,11 @@ function buildUpdates(r){
   Object.keys(all).forEach(function(k){
     var ex=c[k]||{},np=r.poin[k]||0,nu=r.used[k]||0;
     if(!ex.nama&&!np&&!nu)return;
-    if(Number(ex.poin||0)!==np||Number(ex.voucherTerpakai||0)!==nu||!ex.nama){
+    if(Number(ex.poin||0)!==np||Number(ex.voucherTerpakai||0)!==nu||!ex.nama||String(ex.terakhirMain||"")!==(r.last[k]||"")){
       up["loyaltyReward/"+k+"/nama"]=ex.nama||r.nama[k]||k;
       up["loyaltyReward/"+k+"/poin"]=np;
       up["loyaltyReward/"+k+"/voucherTerpakai"]=nu;
+      up["loyaltyReward/"+k+"/terakhirMain"]=r.last[k]||"";
       up["loyaltyReward/"+k+"/periodeMulai"]=cutoffStr();
       up["loyaltyReward/"+k+"/periodeSelesai"]=todayStr();
       up["loyaltyReward/"+k+"/updatedAt"]=now;n++;
@@ -6600,8 +6604,8 @@ function render(){
   var rows=Object.keys(keys).map(function(k){
     var c=(cache||{})[k]||{};var poinHit=r.poin[k]||0;
     var used=r.used[k]||0;
-    return{k:k,nama:c.nama||r.nama[k]||k,poin:poinHit,saved:Number(c.poin||0),used:used,earned:Math.floor(poinHit/TARGET)}
-  }).filter(function(x){return!q||x.k.indexOf(q)>=0}).sort(function(a,b){return b.poin-a.poin||a.nama.localeCompare(b.nama)});
+    return{k:k,nama:c.nama||r.nama[k]||k,poin:poinHit,saved:Number(c.poin||0),used:used,earned:Math.floor(poinHit/TARGET),last:String(r.last[k]||c.terakhirMain||""),upd:Number(c.updatedAt||0)}
+  }).filter(function(x){return!isVs(x.nama)&&!isVs(x.k)}).filter(function(x){return!q||x.k.indexOf(q)>=0}).sort(function(a,b){return b.poin-a.poin||(a.last===b.last?0:(b.last>a.last?1:-1))||b.upd-a.upd||a.nama.localeCompare(b.nama,"id")});
   var tb=document.getElementById("lra-body");
   if(tb)tb.innerHTML=rows.length?rows.map(function(x){
     var av=Math.max(0,x.earned-x.used),sync=x.saved===x.poin;
@@ -7160,6 +7164,26 @@ html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule
 <style id="jadwal-card-sparing-nobg-v1">
 html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card:not(#vv1):not(#vv2):not(#vv3):not(#vv4):not(#vv5):not(#vv6):not(#vv7):not(#vv8):not(#vv9):not(#vv10):not(#vv11):not(#vv12):not(#vv13):not(#vv14):not(#vv15):not(#vv16):not(#vv17):not(#vv18):not(#vv19):not(#vv20):not(#vv21):not(#vv22):not(#vv23):not(#vv24):not(#vv25):not(#vv26):not(#vv27):not(#vv28):not(#vv29):not(#vv30) .schedule-team-sparing,html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card:not(#vv1):not(#vv2):not(#vv3):not(#vv4):not(#vv5):not(#vv6):not(#vv7):not(#vv8):not(#vv9):not(#vv10):not(#vv11):not(#vv12):not(#vv13):not(#vv14):not(#vv15):not(#vv16):not(#vv17):not(#vv18):not(#vv19):not(#vv20):not(#vv21):not(#vv22):not(#vv23):not(#vv24):not(#vv25):not(#vv26):not(#vv27):not(#vv28):not(#vv29):not(#vv30) .schedule-team-sparing .sp-name,html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card:not(#vv1):not(#vv2):not(#vv3):not(#vv4):not(#vv5):not(#vv6):not(#vv7):not(#vv8):not(#vv9):not(#vv10):not(#vv11):not(#vv12):not(#vv13):not(#vv14):not(#vv15):not(#vv16):not(#vv17):not(#vv18):not(#vv19):not(#vv20):not(#vv21):not(#vv22):not(#vv23):not(#vv24):not(#vv25):not(#vv26):not(#vv27):not(#vv28):not(#vv29):not(#vv30) .schedule-team-sparing .sparing-vs-label,html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card:not(#vv1):not(#vv2):not(#vv3):not(#vv4):not(#vv5):not(#vv6):not(#vv7):not(#vv8):not(#vv9):not(#vv10):not(#vv11):not(#vv12):not(#vv13):not(#vv14):not(#vv15):not(#vv16):not(#vv17):not(#vv18):not(#vv19):not(#vv20):not(#vv21):not(#vv22):not(#vv23):not(#vv24):not(#vv25):not(#vv26):not(#vv27):not(#vv28):not(#vv29):not(#vv30) .today-sparing-status-separator,html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card:not(#vv1):not(#vv2):not(#vv3):not(#vv4):not(#vv5):not(#vv6):not(#vv7):not(#vv8):not(#vv9):not(#vv10):not(#vv11):not(#vv12):not(#vv13):not(#vv14):not(#vv15):not(#vv16):not(#vv17):not(#vv18):not(#vv19):not(#vv20):not(#vv21):not(#vv22):not(#vv23):not(#vv24):not(#vv25):not(#vv26):not(#vv27):not(#vv28):not(#vv29):not(#vv30) .today-sparing-status-row{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;outline:0!important}
 html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card:not(#vv1):not(#vv2):not(#vv3):not(#vv4):not(#vv5):not(#vv6):not(#vv7):not(#vv8):not(#vv9):not(#vv10):not(#vv11):not(#vv12):not(#vv13):not(#vv14):not(#vv15):not(#vv16):not(#vv17):not(#vv18):not(#vv19):not(#vv20):not(#vv21):not(#vv22):not(#vv23):not(#vv24):not(#vv25):not(#vv26):not(#vv27):not(#vv28):not(#vv29):not(#vv30) .today-sparing-status-separator{color:#94b6b8!important;-webkit-text-fill-color:#94b6b8!important}
+</style>
+<style id="loyalty-admin-standalone-cards-v1">
+/* Team Loyalty Reward (admin): tiap bagian berdiri sendiri, tanpa kartu pembungkus besar */
+#page-loyalty-reward .lra-card{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important}
+#page-loyalty-reward .lra-head,
+#page-loyalty-reward .lra-bar,
+#page-loyalty-reward #lra-status,
+#page-loyalty-reward #lra-detail{background:#fff;border:1px solid #f1ede6;border-radius:20px;box-shadow:0 8px 24px rgba(19,90,93,.10);padding:14px;margin:0 0 12px}
+#page-loyalty-reward .lra-bar{padding:10px}
+#page-loyalty-reward #lra-status{background:#fff;margin-bottom:14px}
+#page-loyalty-reward #lra-detail{padding:0;background:transparent;border:0;box-shadow:none}
+#page-loyalty-reward .lra-sub{margin:16px 4px 8px}
+#page-loyalty-reward .lra-scroll{overflow:visible}
+#page-loyalty-reward tr{background:#fff !important;border:1px solid #f1ede6 !important;border-radius:20px !important;box-shadow:0 8px 24px rgba(19,90,93,.12) !important;margin-bottom:14px !important;padding:14px !important}
+#page-loyalty-reward td{background:#f8f6f2 !important}
+#page-loyalty-reward td:first-child,
+#page-loyalty-reward td.wa,
+#page-loyalty-reward td[colspan]{background:none !important}
+#page-loyalty-reward td.empty{background:#fff !important;border-radius:20px;box-shadow:0 8px 24px rgba(19,90,93,.10)}
+#page-loyalty-reward .lr{box-shadow:0 4px 14px rgba(19,90,93,.08)}
 </style>
 </body>
 
