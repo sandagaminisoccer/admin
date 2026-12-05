@@ -2072,6 +2072,18 @@ Alur pengeluaran: dipotong dari sumber uang yang dipilih saat input (Uang Lapang
 #page-loyalty-reward .empty{padding:14px;text-align:center;font-size:12px;font-weight:700;color:#64748b}
 #page-loyalty-reward .lra-wa{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;padding:6px 10px;cursor:pointer;white-space:nowrap}
 #page-loyalty-reward .lra-wa:active{transform:scale(.96)}
+@media(max-width:700px){
+#page-loyalty-reward .lra-scroll{overflow:visible}
+#page-loyalty-reward table,#page-loyalty-reward tbody{display:block;width:100%}
+#page-loyalty-reward thead{display:none}
+#page-loyalty-reward tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(19,42,94,.06)}
+#page-loyalty-reward td{display:block;border:0;padding:8px 4px;border-radius:10px;background:#fff;text-align:center;font-size:14px}
+#page-loyalty-reward td::before{content:attr(data-label);display:block;font-size:10px;font-weight:800;color:#64748b;margin-bottom:2px}
+#page-loyalty-reward td:not([data-label])::before{display:none}
+#page-loyalty-reward td:first-child{grid-column:1/-1;background:none;text-align:left;padding:0 0 2px;font-size:15px}
+#page-loyalty-reward td.wa,#page-loyalty-reward td[colspan]{grid-column:1/-1;background:none;padding:0}
+#page-loyalty-reward td.wa .lra-wa{width:100%;justify-content:center;padding:11px 12px;font-size:13px;border-radius:12px}
+}
 #page-loyalty-reward .lra-sub{margin:14px 0 6px;font-size:12px;font-weight:900}
 #page-loyalty-reward .lr{padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:12px;font-weight:700}
 #page-loyalty-reward .lr.ok{background:#dcfce7}#page-loyalty-reward .lr.no{background:#fee2e2}
@@ -5559,7 +5571,7 @@ function render(){
   var tb=document.getElementById("lra-body");
   if(tb)tb.innerHTML=rows.length?rows.map(function(x){
     var av=Math.max(0,x.earned-x.used),sync=x.saved===x.poin;
-    return'<tr><td><b>'+esc(x.nama)+'</b></td><td class="c">'+x.poin+'</td><td class="c">'+(x.poin%TARGET)+'/'+TARGET+'</td><td class="c">'+x.earned+'</td><td class="c">'+x.used+'</td><td class="c"><b'+(av?' class="av"':"")+'>'+av+'</b></td><td class="c">'+(sync?"✅":"⏳")+'</td><td class="c"><button type="button" class="lra-wa" data-wa-k="'+esc(x.k)+'" title="Kirim pengingat via WhatsApp"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg> Ingatkan</button></td></tr>'
+    return'<tr><td><b>'+esc(x.nama)+'</b></td><td class="c" data-label="Poin">'+x.poin+'</td><td class="c" data-label="Progres">'+(x.poin%TARGET)+'/'+TARGET+'</td><td class="c" data-label="Voucher">'+x.earned+'</td><td class="c" data-label="Terpakai">'+x.used+'</td><td class="c" data-label="Tersedia"><b'+(av?' class="av"':"")+'>'+av+'</b></td><td class="c" data-label="Customer">'+(sync?"✅":"⏳")+'</td><td class="c wa"><button type="button" class="lra-wa" data-wa-k="'+esc(x.k)+'" title="Kirim pengingat via WhatsApp"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg> Ingatkan</button></td></tr>'
   }).join(""):'<tr><td colspan="8" class="empty">Belum ada tim berpoin'+(q?" untuk pencarian ini":"")+".</td></tr>";
   var st=document.getElementById("lra-status");
   if(st)st.innerHTML=esc(lastMsg||"Belum disinkronkan.")+"<br><small>Periode poin: <b>"+cutoffStr()+"</b> s/d <b>"+todayStr()+"</b> (30 hari terakhir, bergeser tiap hari) · khusus non member<br>Catatan pelunasan terbaca: <b>"+r.total+"</b> · dihitung poin: <b>"+r.log.filter(function(x){return x.ok}).length+"</b> · tim berpoin: <b>"+Object.keys(r.poin).length+"</b></small>";
