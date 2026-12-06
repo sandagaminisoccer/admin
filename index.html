@@ -3863,6 +3863,56 @@ window.simpanAmbilGaji=async function(){
   }
 };
 (function(){const prev=window.renderGajiAdmin;window.renderGajiAdmin=function(){const r=typeof prev==="function"?prev.apply(this,arguments):void 0;try{window.agRenderAmbilGaji(0)}catch(e){console.warn("Ambil gaji admin:",e)}return r}})();
+/* ===== Simpan Slip Gaji: Android/Windows langsung unduh, iPhone/iPad tampilkan gambar + tombol Bagikan ===== */
+window.slipGajiSimpanFile=function(dataUrl,fileName){
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(!isIOS){
+    const a=document.createElement("a");a.href=dataUrl;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+    return;
+  }
+  const old=document.getElementById("slip-gaji-ios-overlay");if(old)old.remove();
+  let file=null;
+  try{
+    const bin=atob(dataUrl.split(",")[1]);const arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    file=new File([arr],fileName,{type:"image/jpeg"});
+  }catch(_){file=null}
+  const o=document.createElement("div");
+  o.id="slip-gaji-ios-overlay";
+  o.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(15,41,42,.94);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));box-sizing:border-box";
+  const card=document.createElement("div");
+  card.style.cssText="width:min(100%,520px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:22px;padding:16px;box-sizing:border-box;text-align:center;box-shadow:0 25px 70px rgba(0,0,0,.35)";
+  const h=document.createElement("div");
+  h.textContent="🧾 Slip Gaji Siap";
+  h.style.cssText="flex:none;font-size:18px;font-weight:900;color:#0f292a;margin-bottom:6px";
+  const p=document.createElement("div");
+  p.textContent="Tekan tombol Bagikan lalu pilih “Simpan Gambar”. Atau tekan lama gambar lalu pilih “Simpan ke Foto”.";
+  p.style.cssText="flex:none;font-size:12px;line-height:1.45;font-weight:700;color:#64898b;margin-bottom:12px";
+  const box=document.createElement("div");
+  box.style.cssText="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px";
+  const img=document.createElement("img");
+  img.src=dataUrl;img.alt=fileName;
+  img.style.cssText="display:block;width:100%;height:auto;border-radius:12px;background:#fff;-webkit-touch-callout:default";
+  box.append(img);
+  const row=document.createElement("div");
+  row.style.cssText="flex:none;display:flex;gap:8px;margin-top:12px";
+  const sh=document.createElement("button");
+  sh.type="button";sh.textContent="↗ Bagikan";
+  sh.style.cssText="flex:1;border:0;border-radius:12px;padding:13px;background:#187175;color:#fff;font-weight:900;font-size:15px";
+  const cl=document.createElement("button");
+  cl.type="button";cl.textContent="Tutup";
+  cl.style.cssText="flex:1;border:1px solid #e1d9cb;border-radius:12px;padding:13px;background:#fff;color:#0f292a;font-weight:900;font-size:15px";
+  sh.onclick=function(){
+    const tip="Tekan lama gambar lalu pilih “Simpan ke Foto”.";
+    if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"Slip Gaji"}).catch(function(e){if(e&&e.name!=="AbortError")alert(tip)});
+    }else{alert(tip)}
+  };
+  cl.onclick=function(){o.remove()};
+  o.onclick=function(e){if(e.target===o)o.remove()};
+  row.append(sh,cl);
+  card.append(h,p,box,row);o.append(card);document.body.append(o);
+};
 /* ===== Download Rincian Gaji Admin (JPG) — gaya sama dengan Tagihan Member/Customer ===== */
 window.downloadRincianGajiAdminJPG=async function(adm,trig){
   const btn=(trig&&trig.nodeType===1)?trig:document.getElementById("ag-download");
@@ -3973,8 +4023,7 @@ window.downloadRincianGajiAdminJPG=async function(adm,trig){
     const canvas=await window.html2canvas(root,{scale,backgroundColor:"#ffffff",useCORS:true,logging:false,width:760,windowWidth:760});
     const dataUrl=canvas.toDataURL("image/jpeg",.95);
     const fileName=("Slip Gaji "+(semua?"Semua Admin":filter)+" "+periodeLabel+".jpg").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ");
-    if(typeof window.dailyReportSaveFile==="function"){window.dailyReportSaveFile(dataUrl,fileName)}
-    else{const a=document.createElement("a");a.href=dataUrl;a.download=fileName;document.body.appendChild(a);a.click();a.remove()}
+    window.slipGajiSimpanFile(dataUrl,fileName);
   }catch(e){
     console.error("Gagal membuat JPG rincian gaji admin:",e);
     alert("Gagal membuat JPG rincian gaji admin. Silakan coba lagi.")
