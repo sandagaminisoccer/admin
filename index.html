@@ -3347,6 +3347,13 @@ Alur pengeluaran: dipotong dari sumber uang yang dipilih saat input (Uang Lapang
 .ag-badge.ok{background:#ecfdf5;color:#047857}.ag-badge.back{background:#eff6ff;color:#1d4ed8}.ag-badge.warn{background:#fff1f2;color:#be123c}.ag-badge.done{background:#f1f5f4;color:#64898b}.ag-badge.wait{background:#fffbeb;color:#92400e}
 .ag-save{min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;font-size:14px;font-weight:900;cursor:pointer}
 .ag-save:disabled{opacity:.45;cursor:not-allowed}
+.admin-salary-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.admin-salary-card-actions button{min-height:44px;border-radius:12px;font-size:12px;font-weight:900;cursor:pointer;padding:0 8px}
+.admin-salary-card-actions .asc-take{border:0;background:linear-gradient(135deg,#e11d48,#be123c);color:#fff}
+.admin-salary-card-actions .asc-slip{border:1.5px solid #d3eae7;background:#fbf8f3;color:#187175}
+.admin-salary-card-actions .asc-cancel{grid-column:1/-1;min-height:40px;border:1.5px solid #fecdd3;background:#fff1f2;color:#be123c}
+.admin-salary-card-actions button:disabled{opacity:.6;cursor:wait}
+.ag-cancel{min-height:44px;border:1.5px solid #fecdd3;border-radius:14px;background:#fff1f2;color:#be123c;font-size:13px;font-weight:900;cursor:pointer}
 .ag-dl{min-height:46px;border:1.5px solid #d3eae7;border-radius:14px;background:#fbf8f3;color:#187175;font-size:13px;font-weight:900;cursor:pointer}
 .ag-dl:active{background:#e6f3f1}
 .ag-dl:disabled{opacity:.6;cursor:wait}
@@ -3359,14 +3366,22 @@ Alur pengeluaran: dipotong dari sumber uang yang dipilih saat input (Uang Lapang
 .ag-h-row strong{font-size:11px;color:#be123c;font-weight:950;white-space:nowrap}
 .ag-h-row button{border:1px solid #fecdd3;background:#fff1f2;color:#be123c;border-radius:9px;padding:5px 9px;font-size:10px;font-weight:900;cursor:pointer}
 .ag-empty{padding:14px;text-align:center;color:#64898b;font-size:10px;font-weight:750}
-@media(max-width:520px){.ag-form{grid-template-columns:1fr}}
+@media(max-width:520px){.ag-form{grid-template-columns:1fr}
+.ag-table-wrap{overflow-x:visible}
+.ag-table{min-width:0;table-layout:fixed}
+.ag-table th{padding:7px 3px;font-size:7.5px;white-space:normal;line-height:1.15}
+.ag-table td{padding:7px 3px;font-size:9px;word-break:break-word}
+.ag-table td small{font-size:7.5px;line-height:1.25}
+.ag-table th:nth-child(1){width:15%}.ag-table th:nth-child(2){width:15%}.ag-table th:nth-child(3){width:30%}.ag-table th:nth-child(4){width:18%}.ag-table th:nth-child(5){width:22%}
+.ag-table .num{white-space:normal;font-size:9px}
+.ag-badge{white-space:normal;font-size:7.5px;padding:2px 5px;line-height:1.2;text-align:center}}
 </style>
 <section class="ag-card" id="ag-box">
   <div class="ag-head">
     <span class="ag-ico" aria-hidden="true">💸</span>
     <div>
       <b>AMBIL GAJI DARI UANG LAPANGAN</b>
-      <small>Dihitung otomatis dari jadwal Admin Jaga pada bulan yang dipilih di atas. Tiap shift diambil dari cash lapangan di hari shift itu; jika hari tersebut tidak ada pemasukan atau saldonya kurang, diambil dari hari sebelumnya yang saldonya cukup.</small>
+      <small>Dihitung otomatis dari jadwal Admin Jaga pada bulan yang dipilih di atas. Tiap shift diambil dari cash lapangan di hari shift itu; jika hari tersebut tidak ada pemasukan atau saldonya kurang, diambil dari hari sebelumnya di bulan yang sama; bila masih kurang, dari hari setelahnya (tidak pernah dari bulan lain).</small>
     </div>
   </div>
   <div class="ag-form">
@@ -3381,7 +3396,8 @@ Alur pengeluaran: dipotong dari sumber uang yang dipilih saat input (Uang Lapang
     </table>
   </div>
   <button type="button" id="ag-save" class="ag-save" onclick="simpanAmbilGaji()">💾 Simpan Pengambilan Gaji</button>
-  <button type="button" id="ag-download" class="ag-dl" onclick="downloadRincianGajiAdminJPG()">⬇ Download Rincian Gaji (JPG)</button>
+  <button type="button" id="ag-download" class="ag-dl" onclick="downloadRincianGajiAdminJPG()">⬇ Simpan Slip Gaji (JPG)</button>
+  <button type="button" id="ag-cancel" class="ag-cancel" onclick="agBatalAmbilGaji()">↩ Batal Ambil Gaji (sesuai pilihan admin)</button>
   <div class="ag-hist-title">Riwayat pengambilan bulan ini</div>
   <div id="ag-history" class="ag-history"></div>
 </section>
@@ -3640,6 +3656,11 @@ Pilih hari/jam lain, atau ubah/hapus jadwal yang bentrok terlebih dahulu.`}funct
                       <span>TIM-JAM <b>${t.teamHours}</b></span>
                       <span>Rp 10.000/jam</span>
                     </div>
+                    <div class="admin-salary-card-actions">
+                      <button type="button" class="asc-take" onclick="agAmbilGajiAdmin(decodeURIComponent('${encodeURIComponent(admin).replace(/'/g,"%27")}'))">💸 Ambil Gaji</button>
+                      <button type="button" class="asc-slip" onclick="downloadRincianGajiAdminJPG(decodeURIComponent('${encodeURIComponent(admin).replace(/'/g,"%27")}'),this)">🧾 Simpan Slip Gaji</button>
+                      <button type="button" class="asc-cancel" onclick="agBatalAmbilGaji(decodeURIComponent('${encodeURIComponent(admin).replace(/'/g,"%27")}'))">↩ Batal Ambil Gaji</button>
+                    </div>
                 </article>`}).join("");summaryEl.innerHTML=cards+`
               <div class="admin-salary-month-total">
                 <div>
@@ -3711,6 +3732,8 @@ function agRencana(filterAdmin,bulan){
   const items=Object.values(globalCache.pengeluaran||{});
   const sudah=agSudahDiambil();
   const used={},cache={},rows=[];
+  const awalBulan=bulan+"-01";
+  const akhirBulan=gajiAdminMonthDays(bulan).slice(-1)[0]||awalBulan;
   gajiAdminMonthDays(bulan).forEach(tgl=>{
     ["pagi","malam"].forEach(shift=>{
       const admin=String(getAdminShiftName(tgl,shift)||"").trim();
@@ -3720,8 +3743,10 @@ function agRencana(filterAdmin,bulan){
       rows.push(row);
       if(tgl>hariIni){row.status="belum";return}
       if(sudah.has(admin.toLowerCase()+"|"+tgl+"|"+shift)){row.status="sudah";return}
-      for(let i=0;i<=AG_CARI_MUNDUR_HARI;i++){
-        const c=agGeser(tgl,-i);
+      const kandidat=[tgl];
+      for(let i=1;i<=AG_CARI_MUNDUR_HARI;i++){const c=agGeser(tgl,-i);if(c<awalBulan)break;kandidat.push(c)}
+      for(let i=1;i<=AG_CARI_MUNDUR_HARI;i++){const c=agGeser(tgl,i);if(c>akhirBulan||c>hariIni)break;kandidat.push(c)}
+      for(const c of kandidat){
         const sisa=agSisaLapangan(c,items,used,cache);
         if(sisa>=row.nominal){row.sumber=c;row.saldo=sisa;break}
       }
@@ -3773,15 +3798,16 @@ window.agRenderAmbilGaji=function(retry){
     bodyEl.innerHTML=rows.map(r=>{
       let sumber="-",badge="";
       if(r.status==="ok"){
-        sumber=(r.sumber===r.tgl?"Cash hari itu":"Mundur ke "+agTglPendek(r.sumber))+'<small>Saldo cash '+agTglPendek(r.sumber)+': '+agRp(r.saldo)+'</small>';
-        badge=r.sumber===r.tgl?'<span class="ag-badge ok">Siap diambil</span>':'<span class="ag-badge back">Dari hari sebelumnya</span>'
+        sumber=(r.sumber===r.tgl?"Cash hari itu":(r.sumber<r.tgl?"Mundur ke ":"Maju ke ")+agTglPendek(r.sumber))+'<small>Saldo cash '+agTglPendek(r.sumber)+': '+agRp(r.saldo)+'</small>';
+        badge=r.sumber===r.tgl?'<span class="ag-badge ok">Siap diambil</span>':'<span class="ag-badge back">Dari hari '+(r.sumber<r.tgl?"sebelumnya":"setelahnya")+'</span>'
       }else if(r.status==="sudah"){badge='<span class="ag-badge done">Sudah diambil</span>'}
       else if(r.status==="belum"){badge='<span class="ag-badge wait">Belum berjalan</span>'}
-      else{sumber='<small>Tidak ada hari dengan saldo cukup (maks. '+AG_CARI_MUNDUR_HARI+' hari ke belakang)</small>';badge='<span class="ag-badge warn">Saldo tidak cukup</span>'}
+      else{sumber='<small>Tidak ada hari dengan saldo cukup di bulan ini</small>';badge='<span class="ag-badge warn">Saldo tidak cukup</span>'}
       return '<tr><td><b>'+agTglPendek(r.tgl)+'</b><small>'+(r.shift==="pagi"?"☀️ Pagi":"🌙 Malam")+'</small></td><td><b>'+agEsc(r.admin)+'</b></td><td>'+sumber+'</td><td class="num">'+agRp(r.nominal)+'</td><td>'+badge+'</td></tr>'
     }).join("")
   }
   saveBtn.disabled=!ok.length||!!window.__agSaving;
+  if(!window.__agSaving)saveBtn.textContent="💾 Simpan Gaji "+(filter==="__all__"?"Semua Admin (per nama)":filter);
   const riwayat=Object.entries(globalCache.pengeluaran||{}).filter(([k,it])=>it&&it.jenis==="gajiAdmin"&&it.bulanGaji===bulan).sort((a,b)=>String(a[1].tgl||"").localeCompare(String(b[1].tgl||""))||Number(a[1].timestamp||0)-Number(b[1].timestamp||0));
   histEl.innerHTML=riwayat.length?riwayat.map(([k,it])=>'<div class="ag-h-row"><div><b>'+agEsc(it.ket)+'</b><small>Dicatat '+agEsc(agNorm(it.tgl))+' · dari cash lapangan '+agEsc(agNorm(it.sumberTgl||it.tgl))+'</small></div><strong>'+agRp(it.jumlah)+'</strong><button type="button" onclick="agHapusGaji(\''+agEsc(k)+'\')">Hapus</button></div>').join(""):'<div class="ag-empty">Belum ada pengambilan gaji pada bulan ini.</div>'
 };
@@ -3838,26 +3864,24 @@ window.simpanAmbilGaji=async function(){
 };
 (function(){const prev=window.renderGajiAdmin;window.renderGajiAdmin=function(){const r=typeof prev==="function"?prev.apply(this,arguments):void 0;try{window.agRenderAmbilGaji(0)}catch(e){console.warn("Ambil gaji admin:",e)}return r}})();
 /* ===== Download Rincian Gaji Admin (JPG) — gaya sama dengan Tagihan Member/Customer ===== */
-window.downloadRincianGajiAdminJPG=async function(){
-  const btn=document.getElementById("ag-download");
+window.downloadRincianGajiAdminJPG=async function(adm,trig){
+  const btn=(trig&&trig.nodeType===1)?trig:document.getElementById("ag-download");
+  const labelAsli=btn?btn.textContent:"";
   if(btn&&btn.dataset.busy==="1")return;
   if(typeof window.html2canvas==="undefined"){alert("Fitur Download JPG membutuhkan koneksi internet.");return}
   if(!agDataSiap()){alert("Data masih dimuat. Tunggu sebentar lalu coba lagi.");return}
   const monthEl=document.getElementById("gaji-admin-bulan");
   const bulan=monthEl&&monthEl.value?monthEl.value:getLocalDateString().substring(0,7);
-  const filter=document.getElementById("ag-admin")?.value||"__all__";
+  const filter=(typeof adm==="string"&&adm)?adm:(document.getElementById("ag-admin")?.value||"__all__");
   const rows=agRencana(filter,bulan);
   if(!rows.length){alert("Tidak ada shift untuk pilihan ini di bulan tersebut.");return}
-  if(btn){btn.dataset.busy="1";btn.disabled=true;btn.textContent="Menyiapkan JPG..."}
+  if(btn){btn.dataset.busy="1";btn.disabled=true;btn.textContent="Menyiapkan slip..."}
   const rp=agRp;
   const brand=(document.querySelector("body > header .admin-global-header-brand-title")?.textContent||"SANDAGA MINISOCCER").trim();
   const logoSrc=document.querySelector("body > header img")?.src||"";
   const periodeLabel=new Date(bulan+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"});
   const tglCetak=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
   const tglPanjang=k=>{const d=new Date(k+"T00:00:00");return isNaN(d.getTime())?k:d.toLocaleDateString("id-ID",{weekday:"short",day:"2-digit",month:"short"})};
-  /* bonus tim per shift (sama dengan halaman Gaji Admin) */
-  const info=new Map;
-  gajiAdminBuildMonth(bulan).rows.forEach(r=>info.set(r.dateKey+"|"+r.shift,r));
   /* kapan & dari cash tanggal berapa gaji sudah dicatat */
   const catat=new Map;
   Object.values(globalCache.pengeluaran||{}).forEach(it=>{
@@ -3871,12 +3895,11 @@ window.downloadRincianGajiAdminJPG=async function(){
   const badge=(bg,fg,t)=>'<span style="display:inline-block;line-height:1.2;padding:5px 10px;border-radius:999px;background:'+bg+';color:'+fg+';font-size:11px;font-weight:800;">'+t+'</span>';
   const sub=t=>'<div style="font-size:10px;font-weight:700;color:#64898b;margin-top:4px;line-height:1.3;">'+t+'</div>';
   const cell='vertical-align:middle;line-height:1.3;padding:10px 7px;border-bottom:1px solid #efebe3;';
-  const tot={shift:0,gaji:0,bonus:0,diambil:0,belum:0};
+  const tot={shift:0,gaji:0,diambil:0,belum:0};
   const blok=Array.from(groups.entries()).map(([admin,list])=>{
-    const t={shift:list.length,gaji:0,bonus:0,diambil:0,belum:0};
+    const t={shift:list.length,gaji:0,diambil:0,belum:0};
     const body=list.map((r,i)=>{
-      const inf=info.get(r.tgl+"|"+r.shift)||{teamHours:0,bonus:0};
-      t.gaji+=r.nominal;t.bonus+=inf.bonus;
+      t.gaji+=r.nominal;
       let status;
       if(r.status==="sudah"){
         t.diambil+=r.nominal;
@@ -3892,33 +3915,30 @@ window.downloadRincianGajiAdminJPG=async function(){
         '<td style="'+cell+'text-align:center;color:#64898b;font-weight:700;">'+(i+1)+'</td>'+
         '<td style="'+cell+'text-align:center;font-weight:800;color:#0f4144;">'+agEsc(tglPanjang(r.tgl))+'</td>'+
         '<td style="'+cell+'text-align:center;font-weight:700;color:#335355;">'+(r.shift==="pagi"?"Pagi":"Malam")+'</td>'+
-        '<td style="'+cell+'text-align:center;font-weight:700;color:#335355;">'+inf.teamHours+' jam</td>'+
         '<td style="'+cell+'text-align:right;font-weight:800;color:#0f4144;">'+rp(r.nominal)+'</td>'+
-        '<td style="'+cell+'text-align:right;font-weight:700;color:#047857;">'+rp(inf.bonus)+'</td>'+
         '<td style="'+cell+'text-align:center;">'+status+'</td></tr>'
     }).join("");
-    tot.shift+=t.shift;tot.gaji+=t.gaji;tot.bonus+=t.bonus;tot.diambil+=t.diambil;tot.belum+=t.belum;
+    tot.shift+=t.shift;tot.gaji+=t.gaji;tot.diambil+=t.diambil;tot.belum+=t.belum;
     return {admin,t,html:body}
   });
   const kotak=(t,judul)=>{
     const line=(a,b,c)=>'<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#335355;margin-bottom:8px;"><span>'+a+'</span><b style="color:'+(c||"#0f4144")+';">'+b+'</b></div>';
     return '<div style="margin-left:auto;width:360px;background:#fdfbf7;border:1px solid #efebe3;border-radius:16px;padding:16px 18px;">'+
       (judul?'<div style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#64898b;margin-bottom:10px;">'+judul+'</div>':'')+
-      line("Gaji Shift ("+t.shift+" shift)",rp(t.gaji))+
-      line("Bonus Tim",rp(t.bonus),"#047857")+
-      '<div style="border-top:1px dashed #e1d9cb;padding-top:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;font-weight:900;color:#0f4144;">Total Gaji</span><b style="font-size:20px;color:#145f63;">'+rp(t.gaji+t.bonus)+'</b></div>'+
-      line("Gaji Shift Sudah Diambil",rp(t.diambil),"#047857")+
+      line("Total Gaji ("+t.shift+" shift)",rp(t.gaji))+
+      line("Sudah Diambil",rp(t.diambil),"#047857")+
+      '<div style="border-top:1px dashed #e1d9cb;padding-top:10px;"></div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;font-weight:900;color:#0f4144;">'+(t.belum>0?"Belum Diambil":"Status")+'</span><b style="font-size:'+(t.belum>0?"18px":"16px")+';color:'+(t.belum>0?"#be123c":"#047857")+';">'+(t.belum>0?rp(t.belum):"SEMUA SUDAH DIAMBIL")+'</b></div></div>'
   };
   const semua=filter==="__all__";
   const namaTampil=semua?"SEMUA ADMIN":String(filter).toUpperCase();
   const head='<tr style="background:#145f63;color:#fff;">'+
-    ['NO','TANGGAL','SHIFT','TIM MAIN','GAJI SHIFT','BONUS','STATUS'].map((h,i)=>'<th style="padding:11px 6px;font-size:11px;font-weight:800;text-align:'+(i===4||i===5?"right":"center")+';">'+h+'</th>').join("")+'</tr>';
+    ['NO','TANGGAL','SHIFT','GAJI','STATUS'].map((h,i)=>'<th style="padding:11px 6px;font-size:11px;font-weight:800;text-align:'+(i===3?"right":"center")+';">'+h+'</th>').join("")+'</tr>';
   const bagian=blok.map(b=>
     '<div style="padding:18px 34px 6px;">'+
       (semua?'<div style="font-size:18px;font-weight:900;color:#145f63;margin:0 0 10px;">'+agEsc(b.admin)+'</div>':'')+
       '<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;border:1px solid #efebe3;">'+
-      '<colgroup><col style="width:6%"><col style="width:19%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:13%"><col style="width:25%"></colgroup>'+
+      '<colgroup><col style="width:7%"><col style="width:24%"><col style="width:14%"><col style="width:20%"><col style="width:35%"></colgroup>'+
       '<thead>'+head+'</thead><tbody>'+b.html+'</tbody></table></div>'+
     '<div style="padding:12px 34px 10px;">'+kotak(b.t,semua?agEsc(b.admin).toUpperCase():"")+'</div>'
   ).join("");
@@ -3930,7 +3950,7 @@ window.downloadRincianGajiAdminJPG=async function(){
   root.innerHTML=
     '<div style="background:linear-gradient(135deg,#135a5e,#16686d);padding:28px 34px;display:flex;align-items:center;gap:18px;">'+
       (logoSrc&&logoW>0?'<img src="'+logoSrc+'" style="display:block;width:'+logoW+'px;height:'+logoH+'px;">':'')+
-      '<div style="color:#fff;"><div style="position:relative;top:-1px;font-size:13px;font-weight:700;letter-spacing:.16em;opacity:.85;">RINCIAN GAJI ADMIN</div>'+
+      '<div style="color:#fff;"><div style="position:relative;top:-1px;font-size:13px;font-weight:700;letter-spacing:.16em;opacity:.85;">SLIP GAJI ADMIN</div>'+
       '<div style="position:relative;top:-3px;font-size:26px;font-weight:900;letter-spacing:.03em;margin-top:4px;">'+agEsc(brand)+'</div></div></div>'+
     '<div style="padding:28px 34px 8px;"><table style="width:100%;border-collapse:collapse;"><tr>'+
       '<td style="vertical-align:top;"><div style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#64898b;">GAJI ATAS NAMA</div>'+
@@ -3941,7 +3961,7 @@ window.downloadRincianGajiAdminJPG=async function(){
     bagian+grand+
     '<div style="padding:14px 34px 28px;text-align:center;color:#64898b;font-size:12px;font-weight:700;line-height:1.6;">'+
       'Rincian dihitung dari jadwal Admin Jaga pada periode di atas (Rp 50.000 per shift).<br>'+
-      'Pengambilan gaji yang tercatat di aplikasi hanya mencakup gaji shift; bonus tim ditampilkan sebagai informasi.</div>';
+      'Bonus tim dicatat dan diambil harian, sehingga tidak termasuk dalam rincian ini.</div>';
   document.body.appendChild(root);
   try{
     const imgs=[...root.querySelectorAll("img")];
@@ -3952,7 +3972,7 @@ window.downloadRincianGajiAdminJPG=async function(){
     const scale=root.offsetHeight>4200?1.5:2;
     const canvas=await window.html2canvas(root,{scale,backgroundColor:"#ffffff",useCORS:true,logging:false,width:760,windowWidth:760});
     const dataUrl=canvas.toDataURL("image/jpeg",.95);
-    const fileName=("Rincian Gaji Admin "+(semua?"Semua Admin":filter)+" "+periodeLabel+".jpg").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ");
+    const fileName=("Slip Gaji "+(semua?"Semua Admin":filter)+" "+periodeLabel+".jpg").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ");
     if(typeof window.dailyReportSaveFile==="function"){window.dailyReportSaveFile(dataUrl,fileName)}
     else{const a=document.createElement("a");a.href=dataUrl;a.download=fileName;document.body.appendChild(a);a.click();a.remove()}
   }catch(e){
@@ -3960,8 +3980,40 @@ window.downloadRincianGajiAdminJPG=async function(){
     alert("Gagal membuat JPG rincian gaji admin. Silakan coba lagi.")
   }finally{
     root.remove();
-    if(btn){delete btn.dataset.busy;btn.disabled=false;btn.textContent="⬇ Download Rincian Gaji (JPG)"}
+    if(btn){delete btn.dataset.busy;btn.disabled=false;btn.textContent=labelAsli}
   }
+};
+window.agAmbilGajiAdmin=async function(nama){
+  const sel=document.getElementById("ag-admin");
+  if(!sel){alert("Bagian Ambil Gaji belum siap. Coba lagi sebentar.");return}
+  if(!Array.from(sel.options).some(o=>o.value===nama)){window.agRenderAmbilGaji(0)}
+  sel.value=nama;
+  await window.simpanAmbilGaji();
+  window.agRenderAmbilGaji(0)
+};
+window.agBatalAmbilGaji=async function(nama){
+  if(window.__agSaving)return;
+  const monthEl=document.getElementById("gaji-admin-bulan");
+  const bulan=monthEl&&monthEl.value?monthEl.value:getLocalDateString().substring(0,7);
+  const target=(typeof nama==="string"&&nama)?nama:(document.getElementById("ag-admin")?.value||"__all__");
+  const semua=target==="__all__";
+  const entries=Object.entries(globalCache.pengeluaran||{}).filter(([k,it])=>it&&it.jenis==="gajiAdmin"&&it.bulanGaji===bulan&&(semua||String(it.admin||"").trim().toLowerCase()===String(target).trim().toLowerCase()));
+  if(!entries.length){alert("Belum ada pengambilan gaji yang tercatat"+(semua?"":" untuk "+target)+" pada bulan ini.");return}
+  const total=entries.reduce((t,[k,it])=>t+Number(it.jumlah||0),0);
+  const shiftN=entries.reduce((t,[k,it])=>t+(Array.isArray(it.gajiShifts)?it.gajiShifts.length:0),0);
+  const ya=await window.appConfirm("Batalkan pengambilan gaji "+(semua?"SEMUA ADMIN":target)+" bulan ini? "+entries.length+" catatan ("+shiftN+" shift) senilai "+agRp(total)+" akan dihapus dari Uang Keluar, dan saldo cash lapangan kembali.");
+  if(!ya)return;
+  window.__agSaving=true;
+  let gagal=0;
+  for(const [k] of entries){
+    try{await remove(ref(db,"pengeluaran/"+k));try{delete globalCache.pengeluaran[k]}catch(_){}}catch(e){gagal++;console.error("Gagal batal ambil gaji:",e)}
+  }
+  window.__agSaving=false;
+  if(gagal)alert(gagal+" catatan gagal dihapus. Silakan coba lagi.");
+  else if(typeof showSuccessPopup==="function")showSuccessPopup("Pengambilan gaji dibatalkan ("+agRp(total)+"). Silakan coba ambil gaji lagi.");
+  try{renderGajiAdmin()}catch(_){}
+  setTimeout(()=>{try{window.agRenderAmbilGaji(0)}catch(_){}},700);
+  setTimeout(()=>{try{window.agRenderAmbilGaji(0)}catch(_){}},1800)
 };
 /* ===== akhir Ambil Gaji Admin ===== */
 function renderJadwalAdmin(){const grid=document.getElementById("admin-calendar-grid");const title=document.getElementById("admin-month-title");if(!grid||!title)return;title.textContent=adminMonthName(adminRosterMonth);const year=adminRosterMonth.getFullYear(),month=adminRosterMonth.getMonth();const first=new Date(year,month,1);const last=new Date(year,month+1,0);const mondayIndex=(first.getDay()+6)%7;const today=getLocalDateString();const todayDate=new Date(today+"T00:00:00");const todayPagi=getAdminShiftName(today,"pagi");const todayMalam=getAdminShiftName(today,"malam");const todayDateEl=document.getElementById("admin-today-date");const todayPagiEl=document.getElementById("admin-today-pagi");const todayMalamEl=document.getElementById("admin-today-malam");if(todayDateEl)todayDateEl.textContent=todayDate.toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});if(todayPagiEl)todayPagiEl.textContent=todayPagi||"-";if(todayMalamEl)todayMalamEl.textContent=todayMalam||"-";let html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(x=>`<div class="admin-cal-head">${x}</div>`).join("");for(let i=0;i<mondayIndex;i++)html+=`<div class="admin-day muted"></div>`;for(let day=1;day<=last.getDate();day++){const d=new Date(year,month,day),key=adminDateKey(d),isToday=key===today;const pagi=getAdminShiftName(key,"pagi"),malam=getAdminShiftName(key,"malam");html+=`<div class="admin-day ${isToday?"today":""}" role="button" tabindex="0" aria-label="Ubah jadwal ${key}" onclick="editJadwalAdminTanggal('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();editJadwalAdminTanggal('${key}')}">
