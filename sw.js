@@ -1,19 +1,19 @@
-/* Service Worker — Manager Sandaga Minisoccer
-   Tujuan: aplikasi cepat dibuka & tetap bisa dibuka saat sinyal lemah/offline.
-   Data Firebase TIDAK disentuh di sini.
+/* Service Worker — Miniso 1
+   Tujuan: aplikasi cepat dibuka & tetap hidup saat sinyal lemah/offline.
+   Data Firebase TIDAK disentuh di sini (itu ditangani IndexedDB + Firebase di dalam aplikasi).
    >>> Setiap kali upload versi baru index.html ke GitHub, naikkan angka VERSION di bawah. <<< */
-const VERSION = 'v13';
-const SHELL = 'manager-shell-' + VERSION;
-const LIBS = 'manager-libs-' + VERSION;
-const SHELL_FILES = ['./', 'index.html', 'manifest.json', 'ikon.png', 'ikon-192.png', 'ikon-180.png', 'logo.png'];
+const VERSION = 'v10';
+const SHELL = 'miniso1-shell-' + VERSION;
+const LIBS = 'miniso1-libs-' + VERSION;
+const SHELL_FILES = ['./', 'index.html', 'tailwind.css', 'manifest.json', 'ikon.png'];
 const NAV_TIMEOUT = 3500;   // jaringan lebih lambat dari ini → pakai salinan perangkat
 
-const LIB_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const LIB_HOSTS = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(SHELL);
-    await Promise.all(SHELL_FILES.map((f) => c.add(f).catch(() => {})));
+    await Promise.all(SHELL_FILES.map((f) => c.add(f).catch(() => {})));   // file yang tidak ada dilewati
     await self.skipWaiting();
   })());
 });
@@ -21,7 +21,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keep = [SHELL, LIBS];
-    for (const k of await caches.keys()) if (k.startsWith('manager-') && !keep.includes(k)) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('miniso1-') && !keep.includes(k)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -38,7 +38,7 @@ async function networkFirst(req) {
     const res = await Promise.race([net, new Promise((r) => setTimeout(() => r(null), NAV_TIMEOUT))]);
     if (res) return res;
   } catch (_) { /* offline → salinan */ }
-  net.catch(() => {});
+  net.catch(() => {});          // biarkan unduhan lanjut di latar untuk memperbarui salinan
   return cached;
 }
 
@@ -71,8 +71,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (LIB_HOSTS.includes(url.hostname)) {
-    // Firebase SDK (versi terkunci 9.22.0) dan file font → cache-first; stylesheet font → stale-while-revalidate
-    const pinned = url.pathname.includes('/firebasejs/') || url.hostname === 'fonts.gstatic.com';
+    // versi terkunci (jsdelivr @x.y.z, firebasejs/9.22.0) → cache-first; sisanya (tailwind, font) → stale-while-revalidate
+    const pinned = url.hostname === 'cdn.jsdelivr.net' || url.pathname.includes('/firebasejs/') || url.hostname === 'fonts.gstatic.com';
     if (url.hostname === 'www.gstatic.com' && !url.pathname.includes('/firebasejs/')) return;
     e.respondWith(pinned ? cacheFirst(req) : staleWhileRevalidate(req, LIBS));
   }
