@@ -7085,11 +7085,37 @@ if("Notification"in window&&Notification.permission==="default"){
   const add=()=>{
     const btn=document.createElement("button");btn.type="button";btn.textContent="🔔 Aktifkan notifikasi booking";
     btn.style.cssText="position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99990;padding:10px 14px;border:0;border-radius:999px;background:#19757a;color:#fff;font:800 12px system-ui,sans-serif;box-shadow:0 10px 26px rgba(25,117,122,.4)";
-    btn.onclick=()=>{unlock();Notification.requestPermission().then(()=>btn.remove())};
+    btn.onclick=()=>{unlock();Notification.requestPermission().then(()=>{btn.remove();window.dispatchEvent(new Event("bk-notif-perm"))})};
     document.body.appendChild(btn);
   };
   document.body?add():document.addEventListener("DOMContentLoaded",add);
 }
+</script>
+<script type="module" id="admin-push-fcm-v1">
+/* Daftarkan perangkat admin ke FCM agar notifikasi booking tetap masuk saat aplikasi ditutup.
+   Token disimpan di adminPushTokens/<token>. Pengirimnya: Cloud Function notifBookingBaru. */
+import{initializeApp}from"https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+import{getDatabase,ref,set}from"https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+import{getMessaging,getToken,isSupported}from"https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging.js";
+const VAPID_KEY="ISI_VAPID_KEY_DI_SINI"; /* Firebase Console > Project settings > Cloud Messaging > Web Push certificates */
+const app=initializeApp({apiKey:"AIzaSyB_Fk-mCS90h0mACN9IVJ2L9PiNbOlS2Q8",authDomain:"miniso1.firebaseapp.com",databaseURL:"https://miniso1-default-rtdb.firebaseio.com",projectId:"miniso1",storageBucket:"miniso1.firebasestorage.app",messagingSenderId:"102176965901",appId:"1:102176965901:web:0f72097a34f5872fd79c44",measurementId:"G-7126DPKSRJ"});
+const db=getDatabase(app);
+let busy=false;
+async function registerPush(){
+  if(busy)return;busy=true;
+  try{
+    if(VAPID_KEY.startsWith("ISI_"))return console.warn("Push FCM: VAPID key belum diisi.");
+    if(!("Notification"in window)||Notification.permission!=="granted"||!("serviceWorker"in navigator))return;
+    if(!(await isSupported()))return;
+    const reg=await navigator.serviceWorker.ready;
+    const token=await getToken(getMessaging(app),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+    if(!token)return;
+    await set(ref(db,"adminPushTokens/"+token),{t:Date.now(),ua:String(navigator.userAgent||"").slice(0,120)});
+  }catch(e){console.warn("Push FCM gagal didaftarkan:",e)}
+  finally{busy=false}
+}
+window.addEventListener("bk-notif-perm",registerPush);
+if(document.readyState==="complete")setTimeout(registerPush,2500);else window.addEventListener("load",()=>setTimeout(registerPush,2500));
 </script>
 <script id="loyalty-reward-sync-v1">
 /* TEAM LOYALTY REWARD (admin) — v2

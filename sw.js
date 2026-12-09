@@ -2,7 +2,7 @@
    Tujuan: aplikasi cepat dibuka & tetap hidup saat sinyal lemah/offline.
    Data Firebase TIDAK disentuh di sini (itu ditangani IndexedDB + Firebase di dalam aplikasi).
    >>> Setiap kali upload versi baru index.html ke GitHub, naikkan angka VERSION di bawah. <<< */
-const VERSION = 'v13';
+const VERSION = 'v14';
 const SHELL = 'miniso1-shell-' + VERSION;
 const LIBS = 'miniso1-libs-' + VERSION;
 const SHELL_FILES = ['./', 'index.html', 'tailwind.css', 'manifest.json', 'ikon.png'];
@@ -23,6 +23,44 @@ self.addEventListener('activate', (e) => {
     const keep = [SHELL, LIBS];
     for (const k of await caches.keys()) if (k.startsWith('miniso1-') && !keep.includes(k)) await caches.delete(k);
     await self.clients.claim();
+  })());
+});
+
+
+/* ===== PUSH NOTIFIKASI (FCM) — booking baru dari customer, tetap muncul walau aplikasi ditutup ===== */
+try {
+  importScripts('https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js',
+                'https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js');
+  firebase.initializeApp({
+    apiKey: 'AIzaSyB_Fk-mCS90h0mACN9IVJ2L9PiNbOlS2Q8',
+    authDomain: 'miniso1.firebaseapp.com',
+    databaseURL: 'https://miniso1-default-rtdb.firebaseio.com',
+    projectId: 'miniso1',
+    storageBucket: 'miniso1.firebasestorage.app',
+    messagingSenderId: '102176965901',
+    appId: '1:102176965901:web:0f72097a34f5872fd79c44'
+  });
+  // Pesan dikirim sebagai "data-only" oleh Cloud Function, jadi tampilannya kita atur di sini.
+  firebase.messaging().onBackgroundMessage((payload) => {
+    const d = (payload && payload.data) || {};
+    return self.registration.showNotification(d.title || '🔔 Booking baru', {
+      body: d.body || '',
+      tag: 'booking-baru',          // sama dengan tag di halaman → tidak dobel
+      renotify: true,
+      icon: 'ikon.png',
+      badge: 'ikon.png',
+      data: { url: d.url || './' }
+    });
+  });
+} catch (err) { /* offline saat pertama install → push aktif setelah SW diperbarui online */ }
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const target = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) { if (c.url.startsWith(self.registration.scope)) { await c.focus(); return; } }
+    await self.clients.openWindow(target);
   })());
 });
 
