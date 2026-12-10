@@ -7122,6 +7122,7 @@ if(document.readyState==="complete")setTimeout(registerPush,2500);else window.ad
    - Menu: Menu Lainnya > Team Loyalty Reward (daftar poin & voucher semua tim + cek detail per tim).
    - Poin NON-MEMBER dihitung dari catatan pelunasan ("pemasukan"), 1 poin per jadwal per tim,
      disimpan ke "loyaltyReward/<kunciTim>" agar terbaca web customer.
+   - Tim LAWAN SPARING (status matched di menu Sparing, tanggal & jam sama) juga dapat 1 poin jika non-member.
    - Voucher yang dipakai customer saat booking otomatis jadi Diskon Tambahan Manual saat pelunasan. */
 (function(){
 "use strict";
@@ -7156,7 +7157,7 @@ function paidInfo(ps,metode,jumlah){
   if(!(Number(jumlah||0)>0))return[false,"nominal 0"];
   return[true,"metode "+(m||"-")];
 }
-function compute(pem,bk){
+function compute(pem,bk,spr){
   var poin={},nama={},seen={},used={},last={},log=[],total=0,mem=memberKeys(),usedSeen={};
   Object.keys(pem||{}).forEach(function(id){
     var p=pem[id];if(!p)return;
@@ -7167,7 +7168,7 @@ function compute(pem,bk){
     var m=ket.match(/\((\d{1,2}):(\d{2})/);var jam=m?("0"+m[1]).slice(-2)+":"+m[2]:"";
     var tgl=String(p.tgl||"");
     function row(n,ok,why){log.push({tim:clean(n),k:key(n),tgl:tgl,jam:jam,ok:ok,why:why})}
-    function give(n,st,pi){
+    function give(n,st,pi,okWhy){
       n=baseTim(n);
       if(!n){return}
       if(p.batal||p.cancel||p.dibatalkan){row(n,false,"dibatalkan");return}
@@ -7176,12 +7177,28 @@ function compute(pem,bk){
       if(!pi[0]){row(n,false,pi[1]);return}
       var k=key(n),sk=tgl+"|"+jam+"|"+k;
       if(seen[sk]){row(n,false,"duplikat jadwal yang sama");return}
-      seen[sk]=1;poin[k]=(poin[k]||0)+1;if(!nama[k])nama[k]=clean(n);var lt=tgl.slice(0,10)+" "+(jam||"00:00");if(!last[k]||lt>last[k])last[k]=lt;row(n,true,"lunas non-member")
+      seen[sk]=1;poin[k]=(poin[k]||0)+1;if(!nama[k])nama[k]=clean(n);var lt=tgl.slice(0,10)+" "+(jam||"00:00");if(!last[k]||lt>last[k])last[k]=lt;row(n,true,okWhy||"lunas non-member")
     }
     var n1=p.timNamaBersih||String(ket).replace(/^Pelunasan\s+/i,"").replace(/\s*\(.*$/,"");
     give(n1,p.status1,paidInfo(p.paymentStatus1,p.metode1||p.metode,p.jumlah1!=null?p.jumlah1:p.jumlah));
     var n2=clean(p.timNama2);
-    if(n2&&String(p.jenisPembayaran||"").toLowerCase()==="sparing")give(n2,p.status2,paidInfo(p.paymentStatus2,p.metode2,p.jumlah2));
+    var sparPay=n2&&String(p.jenisPembayaran||"").toLowerCase()==="sparing";
+    if(sparPay)give(n2,p.status2,paidInfo(p.paymentStatus2,p.metode2,p.jumlah2));
+    else if(jam&&!p.batal&&!p.cancel&&!p.dibatalkan){
+      /* Tim LAWAN SPARING: pelunasan dicatat atas nama 1 tim (mode internal) tapi di menu Sparing tim ini sudah matched
+         dengan lawan di tanggal & jam yang sama -> lawan ikut dapat poin (tetap cek: bukan member, tidak dobel). */
+      var pi1=paidInfo(p.paymentStatus1,p.metode1||p.metode,p.jumlah1!=null?p.jumlah1:p.jumlah);
+      var k1=key(baseTim(n1));
+      if(pi1[0]&&k1)Object.keys(spr||{}).forEach(function(sid){
+        var sp=spr[sid];if(!sp||String(sp.status||"").toLowerCase()!=="matched"||sp.batal||sp.cancel)return;
+        if(String(sp.tanggal||"").slice(0,10)!==tgl.slice(0,10))return;
+        var jm=String(sp.jam||"").match(/(\d{1,2}):(\d{2})/);if(!jm||(("0"+jm[1]).slice(-2)+":"+jm[2])!==jam)return;
+        var ka=key(baseTim(sp.timA)),kb=key(baseTim(sp.timB)),opp=null,ost="";
+        if(ka===k1&&kb){opp=sp.timB;ost=sp.statusB}else if(kb===k1&&ka){opp=sp.timA;ost=sp.statusA}
+        if(!opp)return;
+        give(opp,ost,[true,"lawan sparing"],"lunas non-member (lawan sparing dari "+clean(n1)+")");
+      });
+    }
   });
   Object.keys(bk||{}).forEach(function(id){
     var b=bk[id];if(!b||!(Number(b.voucherLoyalty)>0)||b.batal)return;
@@ -7197,7 +7214,7 @@ function compute(pem,bk){
   });
   return{poin:poin,nama:nama,used:used,last:last,log:log,total:total};
 }
-var fb=null,cache=null,lastPem=null,lastBk=null,pending=false,busy=false,lastRes=null,lastMsg="",lastDay=todayStr();
+var fb=null,cache=null,lastPem=null,lastBk=null,lastSpr=null,pending=false,busy=false,lastRes=null,lastMsg="",lastDay=todayStr();
 function toast(msg,err){try{var t=document.createElement("div");t.textContent=msg;t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483647;padding:10px 16px;border-radius:14px;font:800 12px system-ui;color:#fff;background:"+(err?"#b91c1c":"#15803d")+";box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center";document.body.appendChild(t);setTimeout(function(){t.remove()},err?9000:3500)}catch(e){}}
 function buildUpdates(r){
   var up={},now=Date.now(),n=0,c=cache||{},all={};
@@ -7220,7 +7237,7 @@ function buildUpdates(r){
 function syncNow(silent){
   var g=gc();
   if(!fb||!g){lastMsg="Data admin belum siap.";return Promise.resolve(false)}
-  var r=compute(g.pemasukan||{},g.booking||{});lastRes=r;
+  var r=compute(g.pemasukan||{},g.booking||{},g.sparring||{});lastRes=r;
   var u=buildUpdates(r);
   try{console.info("[Loyalty] catatan pelunasan:",r.total,"| tim berpoin:",Object.keys(r.poin).length,r.poin)}catch(e){}
   if(!u.n){lastMsg="Sudah sinkron ("+Object.keys(r.poin).length+" tim berpoin, "+r.total+" catatan pelunasan dibaca).";render();return Promise.resolve(true)}
@@ -7235,9 +7252,9 @@ function syncNow(silent){
 window.loyaltySyncNow=function(){return syncNow(false)};
 function tick(){
   var g=gc();if(!g||cache===null||busy)return;
-  var pem=g.pemasukan,bk=g.booking;
+  var pem=g.pemasukan,bk=g.booking,spr=g.sparring;
   if(lastDay!==todayStr()){lastDay=todayStr();pending=true}
-  if(pem!==lastPem||bk!==lastBk){lastPem=pem;lastBk=bk;pending=true;return}
+  if(pem!==lastPem||bk!==lastBk||spr!==lastSpr){lastPem=pem;lastBk=bk;lastSpr=spr;pending=true;return}
   if(!pending)return;
   pending=false;
   if(!pem||!Object.keys(pem).length)return;
@@ -7247,7 +7264,7 @@ function tick(){
 function render(){
   var page=document.getElementById("page-loyalty-reward");
   if(!page||page.classList.contains("hidden"))return;
-  var g=gc()||{};var r=lastRes||compute(g.pemasukan||{},g.booking||{});
+  var g=gc()||{};var r=lastRes||compute(g.pemasukan||{},g.booking||{},g.sparring||{});
   var q=key((document.getElementById("lra-search")||{}).value||"");
   var keys={};Object.keys(cache||{}).forEach(function(k){keys[k]=1});Object.keys(r.poin).forEach(function(k){keys[k]=1});
   var rows=Object.keys(keys).map(function(k){
