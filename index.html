@@ -7302,16 +7302,31 @@ window.openLoyaltyRewardAdmin=function(){
   setTimeout(function(){syncNow(true);render()},80);
 };
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="lra-search")render()});
+function waTglMain(x){
+  var L=x.tgls||[];if(!L.length)return"";
+  return"\n\n📅 *Tanggal main yang tercatat (30 hari terakhir):*\n"+L.map(function(t,i){return(i+1)+". "+t}).join("\n");
+}
+function waSapa(){
+  var h=new Date().getHours();
+  return h>=5&&h<11?"Selamat pagi":h>=11&&h<15?"Selamat siang":h>=15&&h<18?"Selamat sore":"Selamat malam";
+}
 function waMsg(x){
-  var sisa=TARGET-(x.poin%TARGET),av=Math.max(0,x.earned-x.used);
-  if(av>0)return"Halo tim *"+x.nama+"* 👋\n\nSelamat! Tim kamu punya *"+av+" voucher "+rp(VALUE)+"* di Sandaga Minisoccer 🎉\n\nYuk pakai di booking berikutnya! Hubungi kami untuk pilih jadwal main ⚽";
-  return"Halo tim *"+x.nama+"* 👋\n\nTerima kasih sudah main di Sandaga Minisoccer! Poin loyalty tim kamu sekarang *"+x.poin+" poin* ("+(x.poin%TARGET)+"/"+TARGET+").\n\nTinggal *"+sisa+" booking lunas lagi* untuk dapat voucher "+rp(VALUE)+" 🎁\n\nYuk booking lagi jadwal main berikutnya! ⚽🔥";
+  var sisa=TARGET-(x.poin%TARGET),av=Math.max(0,x.earned-x.used),tg=waTglMain(x);
+  if(av>0)return waSapa()+" tim *"+x.nama+"* 👋\n\nSelamat! Tim kamu punya *"+av+" voucher "+rp(VALUE)+"* di Sandaga Minisoccer 🎉"+tg+"\n\nYuk pakai di booking berikutnya! Hubungi kami untuk pilih jadwal main ⚽";
+  return waSapa()+" tim *"+x.nama+"* 👋\n\nTerima kasih sudah main di Sandaga Minisoccer! Poin loyalty tim kamu sekarang *"+x.poin+" poin* ("+(x.poin%TARGET)+"/"+TARGET+")."+tg+"\n\nTinggal *"+sisa+" booking lunas lagi* untuk dapat voucher "+rp(VALUE)+" 🎁\n\nYuk booking lagi jadwal main berikutnya! ⚽🔥";
 }
 document.addEventListener("click",function(e){
   var wb=e.target&&e.target.closest&&e.target.closest(".lra-wa");if(!wb)return;
   var k=wb.getAttribute("data-wa-k"),c=(cache||{})[k]||{},r=lastRes||{poin:{},nama:{}};
   var poin=(r.poin&&r.poin[k])||0,used=(r.used&&r.used[k])||0;
   var x={k:k,nama:c.nama||(r.nama&&r.nama[k])||k,poin:poin,used:used,earned:Math.floor(poin/TARGET)};
+  try{
+    var BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],HRI=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+    x.tgls=(r.log||[]).filter(function(l){return l.ok&&l.k===k}).sort(function(a,b){var A=String(a.tgl).slice(0,10)+(a.jam||""),B=String(b.tgl).slice(0,10)+(b.jam||"");return A<B?-1:A>B?1:0}).map(function(l){
+      var p=String(l.tgl).slice(0,10).split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
+      return HRI[d.getDay()]+", "+(+p[2])+" "+BLN[+p[1]-1]+" "+p[0]+(l.jam?" • "+l.jam.replace(":","."):"");
+    });
+  }catch(err){x.tgls=[]}
   var no="";try{if(typeof window.lookupTeamWa==="function")no=String(window.lookupTeamWa(x.nama)||"")}catch(err){}
   var d=no.replace(/\D/g,"");
   if(!d){toast("Nomor WhatsApp tim "+x.nama+" belum tersimpan di data booking/sparing/member.",true);return}
