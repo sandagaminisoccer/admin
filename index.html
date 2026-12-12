@@ -1659,6 +1659,49 @@ function block(e){
 window.addEventListener('touchstart',function(e){if(Date.now()<=until&&!inPop(e.target)){until=0}},true);
 })();
 </script>
+<style id="referral-page-css">
+#page-referral-reward{width:100%;max-width:960px;margin:0 auto;padding:4px 2px 24px}
+#page-referral-reward .rfa-card{color:#135a5d}
+#page-referral-reward .rfa-head,#page-referral-reward #ref-status,#page-referral-reward .rfa-row,#page-referral-reward .rfa-vrow,#page-referral-reward .rfa-empty{background:#fff;border:1px solid #f1ede6;border-radius:20px;box-shadow:0 8px 24px rgba(19,90,93,.10);padding:14px;margin:0 0 12px}
+#page-referral-reward .rfa-head{display:flex;align-items:center;gap:12px}
+#page-referral-reward .rfa-back{flex:0 0 auto;width:40px;height:40px;border-radius:14px;border:1px solid #ede7de;background:#fbf8f3;color:#135a5d;display:grid;place-items:center;cursor:pointer}
+#page-referral-reward .rfa-head h2{margin:0;font-size:15px;font-weight:900;letter-spacing:.03em}
+#page-referral-reward .rfa-head p{margin:2px 0 0;font-size:11px;font-weight:700;color:#64898b}
+#page-referral-reward .rfa-bar{display:flex;gap:8px;margin-bottom:10px}
+#page-referral-reward #ref-search{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid #e1d9cb;border-radius:12px;font-size:14px;font-weight:700;background:#fff;color:#0f292a}
+#page-referral-reward #ref-sync{flex:0 0 auto;height:42px;padding:0 14px;border:0;border-radius:12px;background:#135a5d;color:#fff;font-size:12px;font-weight:900;cursor:pointer}
+#page-referral-reward .rfa-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 0 12px}
+#page-referral-reward .rfa-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:1px solid #f1ede6;background:#fff;color:#135a5d;border-radius:16px;padding:10px 4px;box-shadow:0 4px 14px rgba(19,90,93,.08);cursor:pointer}
+#page-referral-reward .rfa-chip b{font-size:20px;font-weight:900;line-height:1}
+#page-referral-reward .rfa-chip span{font-size:11px;font-weight:800;line-height:1.2;text-align:center}
+#page-referral-reward .rfa-chip.on{background:#135a5d;color:#fff;border-color:#135a5d}
+#page-referral-reward #ref-status{font-size:12px;font-weight:800;color:#335355;line-height:1.5}
+#page-referral-reward .rfa-top{font-size:15px;font-weight:900;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;overflow-wrap:anywhere}
+#page-referral-reward .rfa-card,#page-referral-reward .rfa-row{max-width:100%;overflow-wrap:anywhere}
+#page-referral-reward .rfa-arrow{font-size:11px;font-weight:800;color:#64898b}
+#page-referral-reward .rfa-meta{font-size:12px;font-weight:700;color:#64898b;margin:2px 0 8px}
+#page-referral-reward .rfa-badge{display:inline-block;font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;background:#eef2f2}
+#page-referral-reward .st-valid{background:#dcfce7;color:#166534}
+#page-referral-reward .st-tunggu{background:#e0f2fe;color:#075985}
+#page-referral-reward .st-belumlawan{background:#fef3c7;color:#92400e}
+#page-referral-reward .st-tolak{background:#fee2e2;color:#991b1b}
+#page-referral-reward .st-batas{background:#ede9fe;color:#5b21b6}
+#page-referral-reward .rfa-why{font-size:12px;font-weight:700;color:#475569;margin-top:6px;line-height:1.45}
+#page-referral-reward .rfa-v{font-size:12px;font-weight:800;color:#b45309;margin-top:6px}
+#page-referral-reward .rfa-wa{display:flex;justify-content:center;margin-top:10px;border-radius:12px;background:#16a34a;color:#fff;font-size:13px;font-weight:900;padding:11px 12px;text-decoration:none}
+#page-referral-reward .rfa-sub{font-size:12px;font-weight:900;margin:14px 2px 8px;color:#335355}
+#page-referral-reward .rfa-vrow{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;padding:10px 14px;margin-bottom:8px}
+#page-referral-reward .rfa-vrow span{font-size:12px;font-weight:700;color:#64898b;text-align:right}
+#page-referral-reward .rfa-empty{text-align:center;font-size:12px;font-weight:700;color:#64898b}
+#page-referral-reward .rfa-add{background:#fff;border:1px solid #f1ede6;border-radius:20px;box-shadow:0 8px 24px rgba(19,90,93,.10);padding:14px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px}
+#page-referral-reward .rfa-add-title{font-size:14px;font-weight:900}
+#page-referral-reward .rfa-add-sub{font-size:11px;font-weight:700;color:#64898b;margin-bottom:4px;line-height:1.4}
+#page-referral-reward .rfa-add label{font-size:11px;font-weight:800;color:#335355;margin-top:4px}
+#page-referral-reward .rfa-add input,#page-referral-reward .rfa-add select{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border:1px solid #e1d9cb;border-radius:12px;font-size:14px;font-weight:700;background:#fff;color:#0f292a}
+#page-referral-reward #ref-add-save{height:44px;margin-top:8px;border:0;border-radius:12px;background:#135a5d;color:#fff;font-size:13px;font-weight:900;cursor:pointer}
+#page-referral-reward #ref-add-save:disabled{opacity:.6}
+#page-referral-reward .rfa-del{width:100%;margin-top:10px;height:38px;border:1px solid #fecaca;border-radius:12px;background:#fff5f5;color:#b91c1c;font-size:12px;font-weight:900;cursor:pointer}
+</style>
 </head>
 <body class="min-h-screen p-2 sm:p-4 pt-4 sm:pt-6 flex flex-col items-center text-slate-900 font-medium">
 
@@ -3312,6 +3355,7 @@ Alur pengeluaran: dipotong dari sumber uang yang dipilih saat input (Uang Lapang
       <button type="button" onclick="quickMoreOpen('gaji-admin')"><span class="more-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h.01"/></svg></span><b>Gaji Admin</b><small>Gaji shift + bonus tim</small></button>
       <button type="button" onclick="openPromoPosterAdmin()"><span class="more-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3.5 13.3V3.5h9.8l7.2 7.2a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.3"/></svg></span><b>Poster Promo</b><small>Poster menu Promo customer</small></button>
       <button type="button" onclick="openLoyaltyRewardAdmin()"><span class="more-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.5 5.1 5.6.8-4 3.9.9 5.6L12 16l-5 2.6.9-5.6-4-3.9 5.6-.8L12 3.2Z"/></svg></span><b>Team Loyalty Reward</b><small>Poin &amp; voucher tim non member</small></button>
+      <button type="button" onclick="openReferralRewardAdmin()"><span class="more-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M19 8v6M16 11h6"/></svg></span><b>Referral Ajak Tim</b><small>Diskon Rp25.000 tim pengajak &amp; tim baru</small></button>
       <button type="button" onclick="openPosterBackgroundPanel()"><span class="more-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></span><b>Upload Poster</b><small>Latar poster customer</small></button>
     </div>
   </div>
@@ -3353,6 +3397,29 @@ Alur pengeluaran: dipotong dari sumber uang yang dipilih saat input (Uang Lapang
     <div class="lra-scroll"><table><thead><tr><th>Tim</th><th class="c">Poin</th><th class="c">Progres</th><th class="c">Voucher</th><th class="c">Terpakai</th><th class="c">Tersedia</th><th class="c">Customer</th><th class="c">WhatsApp</th></tr></thead><tbody id="lra-body"></tbody></table></div>
     <div class="lra-sub">Detail catatan pelunasan (isi kolom cari)</div>
     <div id="lra-detail"></div>
+  </div>
+</div>
+<div class="hidden" id="page-referral-reward">
+  <div class="rfa-card">
+    <div class="rfa-head">
+      <button type="button" class="rfa-back" onclick="navigateBack()" aria-label="Kembali"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+      <div><h2>REFERRAL AJAK TIM</h2><p>Tim pengajak booking · tim baru jadi lawan · diskon Rp25.000 untuk kedua tim</p></div>
+    </div>
+    <div class="rfa-add">
+      <div class="rfa-add-title">➕ Tambah ajakan manual</div>
+      <div class="rfa-add-sub">Untuk tim yang konfirmasi lewat WA tapi di booking kolom "ajak tim" belum diisi.</div>
+      <label for="ref-add-tgl">Tanggal main</label>
+      <input type="date" id="ref-add-tgl">
+      <label for="ref-add-booking">Booking tim pengajak</label>
+      <select id="ref-add-booking"><option value="">Pilih tanggal dulu</option></select>
+      <label for="ref-add-tim">Tim yang diajak</label>
+      <input type="text" id="ref-add-tim" placeholder="Nama tim yang diajak" maxlength="60" autocomplete="off">
+      <button type="button" id="ref-add-save">Simpan ajakan</button>
+    </div>
+    <div class="rfa-bar"><input id="ref-search" type="text" placeholder="Cari nama tim..." autocomplete="off"><button type="button" id="ref-sync">Sinkron Sekarang</button></div>
+    <div id="ref-chips" class="rfa-chips"></div>
+    <div id="ref-status">Memuat...</div>
+    <div id="ref-body"></div>
   </div>
 </div>
 <div id="pp-lightbox" aria-hidden="true"><button type="button" aria-label="Tutup">×</button><img alt="Poster promo"></div>
@@ -7061,7 +7128,7 @@ const unlock=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)
 const beep=()=>{if(!ac||ac.state!=="running")return;[880,1175].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.18;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.17)})};
 
 const fmtTgl=s=>{const[d,j]=String(s||"").split("T");const p=(d||"").split("-");if(p.length<3)return s||"-";return new Date(p[0],p[1]-1,p[2]).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})+(j?" jam "+j.slice(0,5):"")};
-const detail=b=>fmtTgl(b.tgl)+" • "+(b.durasi||1)+" jam"+(Number(b.dp)>0?" • DP Rp"+Number(b.dp).toLocaleString("id-ID"):"")+(b.mintaSparring==="Ya"?" • minta sparing":"");
+const detail=b=>fmtTgl(b.tgl)+" • "+(b.durasi||1)+" jam"+(Number(b.dp)>0?" • DP Rp"+Number(b.dp).toLocaleString("id-ID"):"")+(b.mintaSparring==="Ya"?" • minta sparing":"")+(b.referralTim?" • ajak tim "+b.referralTim:"");
 
 function toast(title,body){
   let box=document.getElementById("bk-notif-toast");
@@ -8198,6 +8265,234 @@ html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule
 html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card.sp2-card:not(#sp2x1):not(#sp2x2):not(#sp2x3):not(#sp2x4):not(#sp2x5):not(#sp2x6):not(#sp2x7):not(#sp2x8):not(#sp2x9):not(#sp2x10):not(#sp2x11):not(#sp2x12):not(#sp2x13):not(#sp2x14):not(#sp2x15):not(#sp2x16) .sp2-promo{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;max-width:100%!important;padding:3px 9px!important;border-radius:999px!important;background:#fef3c7!important;border:1px solid #f59e0b!important;color:#92400e!important;font-weight:900!important;font-size:.62rem!important;line-height:1.25!important;white-space:nowrap!important;position:static!important}
 @media(max-width:640px){html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule-card.sp2-card:not(#sp2x1):not(#sp2x2):not(#sp2x3):not(#sp2x4):not(#sp2x5):not(#sp2x6):not(#sp2x7):not(#sp2x8):not(#sp2x9):not(#sp2x10):not(#sp2x11):not(#sp2x12):not(#sp2x13):not(#sp2x14):not(#sp2x15):not(#sp2x16) .sp2-promo{font-size:.54rem!important;padding:3px 7px!important}}
 </style>
+<script id="referral-reward-v1">
+/* REFERRAL "AJAK TIM" (admin) — v2 (tanpa voucher)
+   Alur: tim PENGAJAK booking & mengisi nama tim baru yang diajak (jadi lawan sparing, Cari lawan sparing = Tidak).
+   - Saat pelunasan, jika tim yang diajak tercatat sebagai lawan (sparing matched) dan BELUM pernah main (bukan member, tak ada
+     pelunasan/sparing lebih awal), kolom Diskon Tambahan Manual terisi otomatis Rp25.000 untuk KEDUA tim (alokasi "rata" = Rp50.000).
+   - Maks 3 referral berhasil per pengajak per bulan.
+   - Tidak ada voucher & tidak memakai node Firebase baru: semua dibaca dari data booking/pelunasan/sparing yang sudah ada.
+   - Menu: Menu Lainnya > Referral Ajak Tim (riwayat + filter status). */
+(function(){
+"use strict";
+if(window.__referralRewardV1)return;window.__referralRewardV1=true;
+var VALUE=25000,MAX_BULAN=3;
+function key(n){return String(n||"").toLowerCase().replace(/\s*\(booking\)\s*$/i,"").replace(/\s+/g," ").trim().replace(/[.#$\/\[\]]/g,"_")}
+function clean(n){return String(n||"").replace(/\s*\(Booking\)\s*$/i,"").trim()}
+function baseTim(n){return String(n||"").split(/\s+vs\.?\s+/i)[0].replace(/\s*\(booking\)\s*$/i,"").trim()}
+function kk(n){return key(baseTim(n))}
+function gc(){return window.__sandagaGlobalCache||null}
+function pad(n){return(n<10?"0":"")+n}
+function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function parseNom(v){var d=String(v==null?"":v).replace(/\D/g,"");return d?Number(d):0}
+function jamOf(ket){var m=String(ket||"").match(/\((\d{1,2}):(\d{2})/);return m?("0"+m[1]).slice(-2)+":"+m[2]:""}
+function parts(b){var t=String(b.tgl||"").split("T");return{tgl:t[0]||"",jam:String(t[1]||"").substring(0,5)}}
+function jamStr(j){var m=String(j||"").match(/(\d{1,2}):(\d{2})/);return m?("0"+m[1]).slice(-2)+":"+m[2]:""}
+function isCancel(x){return !x||x.batal||x.cancel||x.dibatalkan}
+function dmy(s){return String(s||"").split("-").reverse().join("-")}
+
+function memberKeys(){
+  var g=gc()||{},set={},t=ds(new Date());
+  Object.keys(g.member||{}).forEach(function(jm){var per=g.member[jm]||{};Object.keys(per).forEach(function(h){var c=per[h];if(!c||c.type==="off")return;if(c.berhenti&&String(c.berhenti)<=t)return;var k=key(c.nama);if(k)set[k]=1})});
+  var mt=g.memberTanpaJadwal;if(mt){Object.keys(mt).forEach(function(i){var c=mt[i];if(c&&typeof c==="object"){if(c.berhenti&&String(c.berhenti)<=t)return;var k=key(c.nama);if(k)set[k]=1}})}
+  try{(window.memberTanpaJadwalCache||[]).forEach(function(c){var k=key(c&&c.nama);if(k)set[k]=1})}catch(e){}
+  return set;
+}
+function pelunasanList(pem){
+  var out=[];
+  Object.keys(pem||{}).forEach(function(id){
+    var p=pem[id];if(!p||isCancel(p))return;
+    var ket=String(p.ket||"");if(ket.toLowerCase().indexOf("pelunasan")<0)return;
+    var n1=p.timNamaBersih||ket.replace(/^Pelunasan\s+/i,"").replace(/\s*\(.*$/,"");
+    out.push({tgl:String(p.tgl||"").slice(0,10),jam:jamOf(ket),k1:kk(n1),k2:p.timNama2?kk(p.timNama2):""});
+  });
+  return out;
+}
+function sparList(spr){
+  var out=[];
+  Object.keys(spr||{}).forEach(function(id){
+    var s=spr[id];if(!s||isCancel(s)||String(s.status||"").toLowerCase()!=="matched")return;
+    out.push({tgl:String(s.tanggal||"").slice(0,10),jam:jamStr(s.jam),ka:kk(s.timA),kb:kk(s.timB)});
+  });
+  return out;
+}
+function earlier(t1,j1,t2,j2){return t1<t2||(t1===t2&&(j1||"")<(j2||""))}
+/* Apakah tim kb pernah main sebelum (tgl,jam)? Mengembalikan alasan atau "" */
+function pernahMain(kb,tgl,jam,pl,sp,mem){
+  if(mem[kb])return"terdaftar sebagai member";
+  for(var i=0;i<pl.length;i++){var x=pl[i];if((x.k1===kb||x.k2===kb)&&earlier(x.tgl,x.jam,tgl,jam))return"sudah pernah main ("+x.tgl+")"}
+  for(var j=0;j<sp.length;j++){var s=sp[j];if((s.ka===kb||s.kb===kb)&&earlier(s.tgl,s.jam,tgl,jam))return"sudah pernah sparing ("+s.tgl+")"}
+  return"";
+}
+function compute(g){
+  var pl=pelunasanList(g.pemasukan),sp=sparList(g.sparring),mem=memberKeys(),res=[];
+  Object.keys(g.booking||{}).forEach(function(id){
+    var b=g.booking[id];if(!b||!b.referralTim||isCancel(b))return;
+    var pt=parts(b),kp=kk(b.nama),kb=kk(b.referralTim);
+    var e={id:id,pengajak:clean(b.nama),kp:kp,tim:clean(b.referralTim),kb:kb,tgl:pt.tgl,jam:pt.jam,status:"",why:""};
+    var played=pl.some(function(x){return x.tgl===pt.tgl&&x.jam===pt.jam&&(x.k1===kp||x.k2===kp)});
+    var opp=pl.some(function(x){return x.tgl===pt.tgl&&x.jam===pt.jam&&(x.k1===kb||x.k2===kb)})||sp.some(function(s){return s.tgl===pt.tgl&&s.jam===pt.jam&&(s.ka===kb||s.kb===kb)});
+    if(!kb||kb===kp){e.status="tolak";e.why="nama tim yang diajak sama dengan pengajak"}
+    else{
+      var pm=pernahMain(kb,pt.tgl,pt.jam,pl,sp,mem);
+      if(pm){e.status="tolak";e.why="bukan tim baru: "+pm}
+      else if(!opp){e.status="belumlawan";e.why="tim yang diajak belum tercatat sebagai lawan — catat sparing (matched) dengan tim ini di tanggal & jam yang sama"}
+      else if(played){e.status="valid";e.why="tim baru, sudah main — diskon Rp25.000 untuk kedua tim"}
+      else{e.status="tunggu";e.why="tim baru & sudah jadi lawan — diskon Rp25.000 kedua tim terisi otomatis saat pelunasan"}
+    }
+    res.push(e);
+  });
+  /* batas maksimal per pengajak per bulan (hanya yang layak: siap/valid) */
+  var grp={};
+  res.filter(function(e){return e.status==="valid"||e.status==="tunggu"}).sort(function(a,b){return(a.tgl+a.jam+a.id).localeCompare(b.tgl+b.jam+b.id)}).forEach(function(e){
+    var gk=e.kp+"|"+e.tgl.slice(0,7);grp[gk]=(grp[gk]||0)+1;
+    if(grp[gk]>MAX_BULAN){e.status="batas";e.why="melebihi batas "+MAX_BULAN+" referral berhasil per bulan — tanpa diskon referral"}
+  });
+  return res;
+}
+var last=null,lastMsg="";
+function toast(msg,err){try{var t=document.createElement("div");t.textContent=msg;t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483647;padding:10px 16px;border-radius:14px;font:800 12px system-ui;color:#fff;background:"+(err?"#b91c1c":"#166266")+";box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center";document.body.appendChild(t);setTimeout(function(){t.remove()},4200)}catch(e){}}
+
+var LBL={valid:["✅","Selesai — diskon berlaku"],tunggu:["⏳","Siap, belum lunas"],belumlawan:["⚠️","Perlu dicek"],tolak:["❌","Ditolak"],batas:["⛔","Batas bulanan"]};
+var CHIPS=[["all","Semua"],["belumlawan","Perlu dicek"],["tunggu","Siap"],["valid","Selesai"],["tolak","Ditolak"],["batas","Batas"]];
+var filt="all";
+function refresh(){var g=gc();if(g&&g.pemasukan&&g.booking){last=compute(g);lastMsg="Diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+" · "+last.length+" ajakan terbaca."}else{lastMsg="Data admin belum siap."}}
+function render(){
+  var box=document.getElementById("ref-body");if(!box)return;
+  var list=(last||[]).slice().sort(function(a,b){return(b.tgl+b.jam).localeCompare(a.tgl+a.jam)});
+  var cnt={all:list.length};list.forEach(function(e){cnt[e.status]=(cnt[e.status]||0)+1});
+  var ch=document.getElementById("ref-chips");
+  if(ch)ch.innerHTML=CHIPS.map(function(c){return'<button type="button" class="rfa-chip'+(filt===c[0]?" on":"")+'" data-f="'+c[0]+'"><b>'+(cnt[c[0]]||0)+"</b><span>"+c[1]+"</span></button>"}).join("");
+  var st=document.getElementById("ref-status");
+  if(st)st.innerHTML=esc(lastMsg||"Belum dimuat.")+"<br><small>Aturan: diskon Rp25.000 untuk tim pengajak &amp; tim baru saat pelunasan · tim baru = belum pernah main · maks "+MAX_BULAN+" referral berhasil / pengajak / bulan</small>";
+  var q=key((document.getElementById("ref-search")||{}).value||"");
+  var shown=list.filter(function(e){return(filt==="all"||e.status===filt)&&(!q||e.kp.indexOf(q)>=0||e.kb.indexOf(q)>=0)});
+  box.innerHTML=shown.length?shown.slice(0,80).map(function(e){
+    var l=LBL[e.status]||["",e.status];
+    return'<div class="rfa-row"><div class="rfa-top"><b>'+esc(e.pengajak)+'</b><span class="rfa-arrow">ajak</span><b>'+esc(e.tim)+'</b></div><div class="rfa-meta">'+esc(dmy(e.tgl))+" · "+esc(e.jam)+'</div><div class="rfa-badge st-'+e.status+'">'+l[0]+" "+l[1]+'</div><div class="rfa-why">'+esc(e.why)+'</div><button type="button" class="rfa-del" data-id="'+esc(e.id)+'">Hapus ajakan</button></div>'
+  }).join(""):'<div class="rfa-empty">'+(list.length?"Tidak ada data untuk filter ini.":"Belum ada booking dengan kolom &quot;Ajak tim baru&quot; terisi.")+"</div>";
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target;if(!t||!t.closest)return;
+  var c=t.closest(".rfa-chip");if(c){filt=c.getAttribute("data-f")||"all";render();return}
+  if(t.closest("#ref-sync")){refresh();render()}
+});
+document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="ref-search")render()});
+(function(){var pg=document.getElementById("page-referral-reward");if(!pg)return;
+  new MutationObserver(function(){if(!pg.classList.contains("hidden")){setTimeout(function(){refresh();render();prepAdd()},60)}}).observe(pg,{attributes:true,attributeFilter:["class"]});
+  setInterval(function(){if(!pg.classList.contains("hidden")){refresh();render()}},5000);
+})();
+window.openReferralRewardAdmin=function(){
+  if(typeof window.quickMoreOpen==="function")window.quickMoreOpen("referral-reward");else if(typeof window.showPage==="function")window.showPage("referral-reward");
+};
+
+/* ---- Tambah / hapus ajakan manual (tim konfirmasi lewat WA, booking sudah ada) ---- */
+function todayLocal(){return ds(new Date())}
+function bookingsOn(tgl){
+  var g=gc(),out=[];if(!g||!tgl)return out;
+  Object.keys(g.booking||{}).forEach(function(id){
+    var b=g.booking[id];if(!b||isCancel(b))return;
+    var pt=parts(b);if(pt.tgl!==tgl)return;
+    out.push({id:id,b:b,jam:pt.jam});
+  });
+  return out.sort(function(a,b){return a.jam.localeCompare(b.jam)});
+}
+function fillBookingSelect(){
+  var tg=document.getElementById("ref-add-tgl"),sel=document.getElementById("ref-add-booking");if(!tg||!sel)return;
+  var cur=sel.value,list=bookingsOn(tg.value);
+  sel.innerHTML=list.length?'<option value="">Pilih booking...</option>'+list.map(function(x){
+    return'<option value="'+esc(x.id)+'">'+esc(x.jam+" · "+clean(x.b.nama)+(x.b.referralTim?" (sudah ajak "+clean(x.b.referralTim)+")":""))+"</option>"}).join(""):'<option value="">Tidak ada booking di tanggal ini</option>';
+  if(cur&&list.some(function(x){return x.id===cur}))sel.value=cur;
+}
+function prepAdd(){
+  var tg=document.getElementById("ref-add-tgl");if(!tg)return;
+  if(!tg.value)tg.value=todayLocal();
+  fillBookingSelect();
+}
+function saveAdd(){
+  var g=gc(),fb=window.__loyaltyFb;
+  var id=(document.getElementById("ref-add-booking")||{}).value||"";
+  var tim=clean((document.getElementById("ref-add-tim")||{}).value||"");
+  if(!id){toast("Pilih booking dulu.",true);return}
+  if(!tim){toast("Isi nama tim yang diajak.",true);return}
+  var b=(g&&g.booking||{})[id];if(!b){toast("Booking tidak ditemukan.",true);return}
+  if(kk(tim)===kk(b.nama)){toast("Nama tim yang diajak sama dengan tim pengajak.",true);return}
+  if(!fb||!fb.update||!fb.ref||!fb.db){toast("Koneksi Firebase belum siap, coba lagi sebentar.",true);return}
+  var pt=parts(b),pm=pernahMain(kk(tim),pt.tgl,pt.jam,pelunasanList(g.pemasukan),sparList(g.sparring),memberKeys());
+  if(pm&&!confirm(clean(tim)+" "+pm+", jadi tidak memenuhi syarat tim baru.\n\nTetap simpan ajakan ini?"))return;
+  if(b.referralTim&&!confirm("Booking ini sudah punya ajakan ("+clean(b.referralTim)+"). Ganti dengan "+tim+"?"))return;
+  var btn=document.getElementById("ref-add-save");if(btn)btn.disabled=true;
+  Promise.resolve(fb.update(fb.ref(fb.db,"booking/"+id),{referralTim:tim,referralTimKey:key(tim)})).then(function(){
+    toast("🤝 Ajakan tersimpan: "+clean(b.nama)+" ajak "+tim);
+    var ti=document.getElementById("ref-add-tim");if(ti)ti.value="";
+    setTimeout(function(){fillBookingSelect();refresh();render()},400);
+  },function(e){toast("Gagal menyimpan ("+(e&&e.code||e&&e.message||"error")+")",true)}).then(function(){if(btn)btn.disabled=false});
+}
+function delRef(id){
+  var g=gc(),fb=window.__loyaltyFb,b=(g&&g.booking||{})[id];if(!b||!fb)return;
+  if(!confirm("Hapus ajakan \""+clean(b.referralTim)+"\" dari booking "+clean(b.nama)+"?"))return;
+  Promise.resolve(fb.update(fb.ref(fb.db,"booking/"+id),{referralTim:null,referralTimKey:null})).then(function(){
+    toast("Ajakan dihapus.");setTimeout(function(){fillBookingSelect();refresh();render()},400);
+  },function(e){toast("Gagal menghapus ("+(e&&e.code||e&&e.message||"error")+")",true)});
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target;if(!t||!t.closest)return;
+  if(t.closest("#ref-add-save")){saveAdd();return}
+  var d=t.closest(".rfa-del");if(d){delRef(d.getAttribute("data-id"))}
+});
+document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="ref-add-tgl")fillBookingSelect()});
+
+/* ---- Diskon otomatis kedua tim di form pelunasan ---- */
+function findBooking(){
+  var g=gc();if(!g)return null;
+  var tim=document.getElementById("in-tim"),tgl=(document.getElementById("in-tgl")||{}).value||"",jamEl=document.getElementById("in-jam-main");
+  if(!tim||!tim.value||tim.value==="__manual__"||!tgl||!jamEl)return null;
+  var jam=jamStr(jamEl.getAttribute("data-base-jam-main")||jamEl.value);if(!jam)return null;
+  var k=kk(tim.value),hit=null;
+  Object.keys(g.booking||{}).forEach(function(id){
+    var b=g.booking[id];if(!b||isCancel(b)||!b.referralTim)return;
+    var pt=parts(b);if(pt.tgl===tgl&&pt.jam===jam&&kk(b.nama)===k)hit={id:id,b:b,tgl:tgl,jam:jam,k:k};
+  });
+  return hit;
+}
+function applyDiscount(){
+  var el=document.getElementById("in-diskon-manual");if(!el)return;
+  var hit=findBooking();if(!hit)return;
+  var g=gc(),sig=hit.tgl+"|"+hit.jam+"|"+hit.k+"|"+hit.id;
+  if(el.dataset.refApplied===sig)return;
+  if(parseNom(el.value)>0)return;
+  var rata=document.getElementById("in-diskon-manual-rata");
+  var ent=compute(g).filter(function(e){return e.id===hit.id})[0];
+  if(!ent)return;
+  if(ent.status!=="tunggu"&&ent.status!=="valid"){
+    el.dataset.refApplied=sig;
+    toast("🤝 Referral tidak diterapkan: "+ent.why);
+    return;
+  }
+  var dua=rata&&!rata.disabled;   /* alokasi rata aktif hanya bila pembayaran 2 tim (sparing) */
+  el.dataset.refApplied=sig;
+  var k2=document.getElementById("in-diskon-manual-ket");
+  if(dua){
+    el.value=(VALUE*2).toLocaleString("id-ID");
+    if(k2&&!k2.value)k2.value="Diskon Referral Ajak Tim (Rp25.000 per tim)";
+    rata.checked=true;
+  }else{
+    el.value=VALUE.toLocaleString("id-ID");
+    if(k2&&!k2.value)k2.value="Diskon Referral Ajak Tim (tim pengajak)";
+    var r1=document.getElementById("in-diskon-manual-tim1");if(r1)r1.checked=true;
+    toast("🤝 Pembayaran masih 1 tim: diskon Rp25.000 baru untuk tim pengajak. Pilih Jumlah Tim Bayar = 2 tim agar tim baru ikut mendapat diskon.");
+  }
+  if(typeof window.hitungOtomatisBiaya==="function"){try{window.hitungOtomatisBiaya()}catch(e){}}
+}
+document.addEventListener("change",function(ev){
+  var id=ev.target&&ev.target.id;
+  if(id==="in-tim"||id==="in-tgl"||id==="in-jenis-pembayaran"){var el=document.getElementById("in-diskon-manual");if(el)delete el.dataset.refApplied}
+},true);
+setInterval(function(){try{applyDiscount()}catch(e){}},1500);
+})();
+</script>
+
 </body>
 
 
