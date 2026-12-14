@@ -8730,7 +8730,7 @@ import { getDatabase, ref, push, remove, update, onValue, query, limitToLast } f
     if(!rows.length){list.innerHTML='<div class="ula-empty">'+(a.length?"Tidak ada ulasan di filter ini.":"Belum ada ulasan dari customer.")+"</div>";return}
     list.innerHTML=rows.slice(0,100).map(function(x){
       var anon=!x.nama||x.anonim, nama=anon?"Anonim":String(x.nama), rs=reps(x), hidd=x.sembunyi===true;
-      var rh=rs.map(function(r){var m=r.peran==="manajer";return '<div class="ula-reply '+(m?"r-manajer":"r-admin")+'"><div class="ula-reply-h"><b>'+(m?"Manajer":"Admin")+"</b><span>"+(!m&&r.oleh?esc(r.oleh)+" · ":"")+esc(fmt(r.ts))+'</span><button type="button" data-a="delrep" data-id="'+esc(x.id)+'" data-rid="'+esc(r.rid)+'">Hapus</button></div><p>'+esc(r.teks)+"</p></div>"}).join("");
+      var rh=rs.map(function(r){var m=r.peran==="manajer";return '<div class="ula-reply '+(m?"r-manajer":"r-admin")+'"><div class="ula-reply-h"><b>'+(m?"Manajer":"Admin")+"</b><span>"+(!m&&r.oleh?esc(r.oleh)+" · ":"")+esc(fmt(r.ts))+'</span>'+(m?'':'<button type="button" data-a="delrep" data-id="'+esc(x.id)+'" data-rid="'+esc(r.rid)+'">Hapus</button>')+'</div><p>'+esc(r.teks)+"</p></div>"}).join("");
       return '<article class="ula-item'+(hidd?" hid":"")+'"><div class="ula-top"><div class="ula-ava'+(anon?" anon":"")+'">'+esc(anon?"?":nama.charAt(0).toUpperCase())+'</div><div class="ula-nm"><b>'+esc(nama)+"</b><small>"+esc(fmt(x.ts))+"</small></div>"+stars(Math.round(Number(x.bintang)))+"</div>"
         +'<div class="ula-tags">'+(JENIS[x.jenis]?'<span class="ula-tag t-'+x.jenis+'">'+JENIS[x.jenis]+"</span>":"")+(hidd?'<span class="ula-tag s-hid">Disembunyikan dari customer</span>':rs.length?'<span class="ula-tag s-sudah">Sudah dibalas</span>':'<span class="ula-tag s-belum">Belum dibalas</span>')+"</div>"
         +(x.teks?'<p class="ula-text">'+esc(x.teks)+"</p>":"")+rh
@@ -8767,6 +8767,7 @@ import { getDatabase, ref, push, remove, update, onValue, query, limitToLast } f
       }catch(e){console.warn(e);toast("Gagal mengirim balasan. Coba lagi.")}
       finally{delete busy[id];dirty=false;render()}
     }else if(act==="delrep"){
+      if(b.closest(".r-manajer")) return;
       if(!window.confirm("Hapus balasan ini?")) return;
       remove(ref(db,PATH+"/"+id+"/balasan/"+b.getAttribute("data-rid"))).catch(function(){toast("Gagal menghapus balasan.")});
     }else if(act==="hide"){
