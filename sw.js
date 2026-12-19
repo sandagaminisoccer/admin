@@ -2,18 +2,18 @@
    Tujuan: aplikasi cepat dibuka & tetap hidup saat sinyal lemah/offline.
    Data Firebase TIDAK disentuh di sini (itu ditangani IndexedDB + Firebase di dalam aplikasi).
    >>> Setiap kali upload versi baru index.html ke GitHub, naikkan angka VERSION di bawah. <<< */
-const VERSION = 'v32';
+const VERSION = 'v33';
 const SHELL = 'miniso1-shell-' + VERSION;
 const LIBS = 'miniso1-libs-' + VERSION;
 const SHELL_FILES = ['./', 'index.html', 'tailwind.css', 'manifest.json', 'ikon.png', 'ulasan.jpg'];
-const NAV_TIMEOUT = 3500;   // jaringan lebih lambat dari ini → pakai salinan perangkat
 
 const LIB_HOSTS = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(SHELL);
-    await Promise.all(SHELL_FILES.map((f) => c.add(f).catch(() => {})));   // file yang tidak ada dilewati
+    // cache:'reload' → selalu ambil versi terbaru dari server (bukan dari cache HTTP GitHub Pages)
+    await Promise.all(SHELL_FILES.map((f) => c.add(new Request(f, { cache: 'reload' })).catch(() => {})));   // file yang tidak ada dilewati
     await self.skipWaiting();
   })());
 });
@@ -22,6 +22,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keep = [SHELL, LIBS];
     for (const k of await caches.keys()) if (k.startsWith('miniso1-') && !keep.includes(k)) await caches.delete(k);
+    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch (_) {} }
     await self.clients.claim();
   })());
 });
@@ -66,18 +67,22 @@ self.addEventListener('notificationclick', (e) => {
 
 const okToCache = (r) => r && (r.ok || r.type === 'opaque');
 
-async function networkFirst(req) {
+/* HTML: tampil LANGSUNG dari salinan perangkat, lalu diperbarui di latar (stale-while-revalidate).
+   Versi baru tetap sampai lewat kenaikan VERSION (install mengambil file terbaru). */
+async function pageSWR(e) {
+  const req = e.request;
   const cache = await caches.open(SHELL);
   const cached = (await cache.match(req, { ignoreSearch: true })) ||
                  (await cache.match(new URL('index.html', self.registration.scope).href));
-  const net = fetch(req).then((res) => { if (okToCache(res)) cache.put(req, res.clone()); return res; });
-  if (!cached) return net;
-  try {
-    const res = await Promise.race([net, new Promise((r) => setTimeout(() => r(null), NAV_TIMEOUT))]);
-    if (res) return res;
-  } catch (_) { /* offline → salinan */ }
-  net.catch(() => {});          // biarkan unduhan lanjut di latar untuk memperbarui salinan
-  return cached;
+  const update = (async () => {
+    try {
+      const res = (await e.preloadResponse) || (await fetch(req));
+      if (okToCache(res)) await cache.put(req, res.clone());
+      return res;
+    } catch (_) { return null; }
+  })();
+  if (cached) { e.waitUntil(update); return cached; }     // buka instan dari perangkat
+  return (await update) || Response.error();               // pertama kali / cache kosong
 }
 
 async function staleWhileRevalidate(req, cacheName) {
@@ -104,7 +109,7 @@ self.addEventListener('fetch', (e) => {
 
   if (url.origin === self.location.origin) {
     if (url.pathname.endsWith('/sw.js')) return;
-    if (req.mode === 'navigate' || /\.html?$/.test(url.pathname)) { e.respondWith(networkFirst(req)); return; }
+    if (req.mode === 'navigate' || /\.html?$/.test(url.pathname)) { e.respondWith(pageSWR(e)); return; }
     e.respondWith(staleWhileRevalidate(req, SHELL));
     return;
   }
