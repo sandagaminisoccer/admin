@@ -386,40 +386,34 @@ h.__lazyStub=true;window.html2canvas=h;
 <style id="minuman-date-picker-v1">#page-minuman .minuman-date-picker-btn{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;min-height:48px!important;padding:12px 14px!important;margin:0 0 12px!important;border-radius:16px!important;background:rgba(255,255,255,.30)!important;border:1px solid rgba(255,255,255,.58)!important;color:#0f292a!important;font-size:13px!important;font-weight:950!important;line-height:1!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.60),0 6px 16px rgba(120,53,15,.08)!important;backdrop-filter:blur(12px) saturate(125%)!important;-webkit-backdrop-filter:blur(12px) saturate(125%)!important;cursor:pointer!important;box-sizing:border-box!important}#page-minuman .minuman-date-picker-btn:hover{background:rgba(255,255,255,.48)!important}#page-minuman .minuman-date-picker-btn:active{transform:scale(.985)}#page-minuman .minuman-date-picker-icon{font-size:17px!important;line-height:1!important}#minuman-date-modal{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,41,42,.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}@media(max-width:640px){#page-minuman .minuman-date-picker-btn{min-height:50px!important;padding:12px 13px!important}#minuman-date-modal{padding:12px}}</style>
 <style id="minuman-schedule-head-v1">#page-minuman .minuman-schedule-head{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0 0 14px 0!important;overflow:hidden!important}#page-minuman .minuman-title-wrap{order:0!important;flex:1 1 auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important}#page-minuman .minuman-date-picker-btn{order:-1!important;flex:0 1 auto!important;min-width:0!important;max-width:118px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 10px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;background:linear-gradient(145deg,#18686d,#145d61)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.82)!important;border-radius:13px!important;font-size:10px!important;font-weight:950!important;line-height:1!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.35),0 5px 14px rgba(15,41,42,.25)!important;cursor:pointer!important;white-space:nowrap!important;transition:transform .12s ease,filter .12s ease!important}#page-minuman .minuman-date-picker-btn:hover{filter:brightness(1.08)!important;transform:translateY(-1px)!important}#page-minuman .minuman-date-picker-btn:active{transform:scale(.96)!important}#page-minuman .minuman-date-picker-icon{font-size:15px!important;flex:0 0 auto!important}#page-minuman #minuman-selected-date{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important}#page-minuman .minuman-schedule-head-actions{order:1!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;margin:0!important}#page-minuman .minuman-history-btn{position:relative!important;flex:0 0 auto!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;border:1.5px solid rgba(255,255,255,.82)!important;border-radius:13px!important;background:linear-gradient(145deg,#18686d,#145d61)!important;color:#fff!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.35),0 5px 14px rgba(15,41,42,.25)!important;cursor:pointer!important;transition:transform .12s ease,filter .12s ease!important}#page-minuman .minuman-history-icon{width:28px!important;height:28px!important;display:block!important;color:#fff!important;flex:0 0 auto!important}#page-minuman .minuman-history-btn:hover{filter:brightness(1.08)!important;transform:translateY(-1px)!important}#page-minuman .minuman-history-btn:active{transform:scale(.92)!important}@media(max-width:640px){#page-minuman .minuman-schedule-head{gap:5px!important;margin-bottom:10px!important}#page-minuman .minuman-date-picker-btn{max-width:96px!important;padding:0 8px!important;font-size:9px!important}#page-minuman .minuman-date-picker-icon{font-size:13px!important}}</style>
 <style id="loyalty-admin-style">
-#page-loyalty-reward{width:100%;max-width:960px;margin:0 auto;padding:4px 2px 24px}
-#page-loyalty-reward .lra-card{background:#fff;border:1px solid #f1ede6;border-radius:20px;box-shadow:0 8px 24px rgba(19,90,93,.08);padding:16px;color:#135a5d}
-#page-loyalty-reward .lra-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-#page-loyalty-reward .lra-back{flex:0 0 auto;width:40px;height:40px;border-radius:14px;border:1px solid #ede7de;background:#fbf8f3;color:#135a5d;display:grid;place-items:center;cursor:pointer}
-#page-loyalty-reward .lra-head h2{margin:0;font-size:15px;font-weight:900;letter-spacing:.03em}
-#page-loyalty-reward .lra-head p{margin:2px 0 0;font-size:11px;font-weight:700;color:#64898b}
-#page-loyalty-reward .lra-bar{display:flex;gap:8px;margin-bottom:10px}
-#page-loyalty-reward #lra-search{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid #e1d9cb;border-radius:12px;font-size:14px;font-weight:700;background:#fff;color:#0f292a}
-#page-loyalty-reward #lra-sync{flex:0 0 auto;height:42px;padding:0 14px;border:0;border-radius:12px;background:#135a5d;color:#fff;font-size:12px;font-weight:900;cursor:pointer}
+#page-loyalty-reward{width:100%;max-width:640px;margin:0 auto;padding:0 2px 24px;color:#0f292a}
+#page-loyalty-reward .lra-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#page-loyalty-reward .lra-back{flex:0 0 40px;height:40px;border-radius:12px;border:1px solid #ede7de;background:#fff;color:#135a5d;display:grid;place-items:center;cursor:pointer}
+#page-loyalty-reward .lra-head p{margin:0;font-size:12px;font-weight:600;line-height:1.45;color:#64898b}
+#page-loyalty-reward .lra-bar{display:flex;gap:8px;margin-bottom:12px}
+#page-loyalty-reward #lra-search{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid #e1d9cb;border-radius:12px;font-size:14px;background:#fff;color:#0f292a}
+#page-loyalty-reward #lra-sync{height:44px;padding:0 16px;border:0;border-radius:12px;background:#135a5d;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
 #page-loyalty-reward #lra-sync:disabled{opacity:.6}
-#page-loyalty-reward #lra-status{font-size:12px;font-weight:800;color:#335355;background:#f8f6f2;border-radius:12px;padding:10px 12px;margin-bottom:12px;line-height:1.5}
-#page-loyalty-reward .lra-scroll{overflow-x:auto}
-#page-loyalty-reward table{width:100%;border-collapse:collapse;font-size:12px}
-#page-loyalty-reward th{background:#135a5d;color:#fff;font-weight:900;padding:8px 6px;text-align:left;white-space:nowrap}
-#page-loyalty-reward td{padding:8px 6px;border-bottom:1px solid #efebe3;font-weight:700}
-#page-loyalty-reward .c{text-align:center}
-#page-loyalty-reward .av{color:#b45309;background:#fef3c7;padding:2px 8px;border-radius:99px}
-#page-loyalty-reward .empty{padding:14px;text-align:center;font-size:12px;font-weight:700;color:#64898b}
-#page-loyalty-reward .lra-wa{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;padding:6px 10px;cursor:pointer;white-space:nowrap}
-#page-loyalty-reward .lra-wa:active{transform:scale(.96)}
-@media(max-width:700px){
-#page-loyalty-reward .lra-scroll{overflow:visible}
-#page-loyalty-reward table,#page-loyalty-reward tbody{display:block;width:100%}
-#page-loyalty-reward thead{display:none}
-#page-loyalty-reward tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#fdfbf7;border:1px solid #efebe3;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(19,90,93,.06)}
-#page-loyalty-reward td{display:block;border:0;padding:8px 4px;border-radius:10px;background:#fff;text-align:center;font-size:14px}
-#page-loyalty-reward td::before{content:attr(data-label);display:block;font-size:10px;font-weight:800;color:#64898b;margin-bottom:2px}
-#page-loyalty-reward td:not([data-label])::before{display:none}
-#page-loyalty-reward td:first-child{grid-column:1/-1;background:none;text-align:left;padding:0 0 2px;font-size:15px}
-#page-loyalty-reward td.wa,#page-loyalty-reward td[colspan]{grid-column:1/-1;background:none;padding:0}
-#page-loyalty-reward td.wa .lra-wa{width:100%;justify-content:center;padding:11px 12px;font-size:13px;border-radius:12px}
-}
-#page-loyalty-reward .lra-sub{margin:14px 0 6px;font-size:12px;font-weight:900}
-#page-loyalty-reward .lr{padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:12px;font-weight:700}
+#page-loyalty-reward .lra-sum{display:grid;grid-template-columns:1fr 1fr;background:#135a5d;color:#fff;border-radius:16px;padding:12px 0;text-align:center;font-size:11px}
+#page-loyalty-reward .lra-sum b{display:block;font-size:22px;line-height:1.2}
+#page-loyalty-reward .lra-sum span+span{border-left:1px solid rgba(255,255,255,.2)}
+#page-loyalty-reward #lra-status{margin:8px 4px 12px;font-size:11px;line-height:1.5;color:#64898b}
+#page-loyalty-reward #lra-body{background:#fff;border:1px solid #f1ede6;border-radius:16px;overflow:hidden}
+#page-loyalty-reward .lra-row{display:flex;align-items:center;gap:10px;padding:12px}
+#page-loyalty-reward .lra-row+.lra-row{border-top:1px solid #f1ede6}
+#page-loyalty-reward .lra-no{flex:0 0 22px;text-align:center;font-size:12px;font-weight:800;color:#87a4a6}
+#page-loyalty-reward .lra-info{flex:1;min-width:0}
+#page-loyalty-reward .lra-name{font-size:14px;font-weight:800;text-transform:uppercase;overflow-wrap:anywhere}
+#page-loyalty-reward .lra-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;font-size:11px;color:#64898b}
+#page-loyalty-reward .lra-meta i{width:8px;height:8px;border-radius:50%;background:#e1d9cb}
+#page-loyalty-reward .lra-meta i.on{background:#16a34a}
+#page-loyalty-reward .lra-meta span{margin-left:4px}
+#page-loyalty-reward .av{color:#92400e;background:#fef3c7;padding:2px 8px;border-radius:99px;font-weight:800}
+#page-loyalty-reward .lra-wa{flex:0 0 40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:#e8f7ed;color:#15803d;cursor:pointer}
+#page-loyalty-reward .lra-wa:active{transform:scale(.95)}
+#page-loyalty-reward .empty{padding:16px;text-align:center;font-size:12px;color:#64898b}
+#page-loyalty-reward .lra-sub{margin:16px 4px 8px;font-size:12px;font-weight:800}
+#page-loyalty-reward .lr{padding:8px 12px;border-radius:10px;margin-bottom:6px;font-size:12px}
 #page-loyalty-reward .lr.ok{background:#dcfce7}#page-loyalty-reward .lr.no{background:#fee2e2}
 </style>
 <style id="sparing-edit-modal-ui-v1">.sparing-edit-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,34,35,.58);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.sparing-edit-modal{width:min(94vw,720px);max-height:min(92vh,760px);overflow:auto;background:rgba(253,251,247,.98);border:1px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.30);padding:18px}.sparing-edit-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #eae5db}.sparing-edit-kicker{font-size:9px;font-weight:950;letter-spacing:.12em;color:#22585a;margin-bottom:3px}.sparing-edit-head h3{margin:0;color:#0e3638;font-size:18px;font-weight:950}.sparing-edit-head p{margin:4px 0 0;color:#64898b;font-size:10px;font-weight:750}.sparing-edit-close{width:36px;height:36px;border:1px solid #eae5db;border-radius:11px;background:#fff;color:#476769;font-size:23px;font-weight:900;cursor:pointer}.sparing-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.sparing-edit-team-card{background:rgba(255,255,255,.82);border:1px solid #eae5db;border-radius:17px;padding:13px}.sparing-edit-team-title,.sparing-edit-section-title{font-size:10px;font-weight:950;letter-spacing:.06em;color:#0e3638;margin-bottom:9px}.sparing-edit-logo-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sparing-edit-logo-preview{width:68px;height:68px;flex:0 0 68px;border-radius:14px;border:1px solid #e1d9cb;background:#fdfbf7;display:grid;place-items:center;overflow:hidden;font-size:28px}.sparing-edit-logo-preview img{width:100%;height:100%;object-fit:contain}.sparing-edit-logo-tools{display:flex;flex-direction:column;gap:6px}.sparing-edit-upload,.sparing-edit-remove-logo{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:6px 9px;border-radius:9px;font-size:9px;font-weight:900;cursor:pointer;border:1px solid #eae5db}.sparing-edit-upload{background:#165255;color:#fff}.sparing-edit-upload input{display:none}.sparing-edit-remove-logo{background:#fdfbf7;color:#64898b}.sparing-edit-input{width:100%;min-height:40px;border:1px solid #e1d9cb;border-radius:11px;background:#fff;color:#0e3638;padding:8px 10px;font-size:12px;font-weight:800;outline:none}.sparing-edit-input:focus{border-color:#22585a;box-shadow:0 0 0 3px rgba(34,88,90,.10)}.sparing-edit-schedule{margin-top:11px;padding:13px;background:rgba(243,240,234,.58);border:1px solid #eae5db;border-radius:17px}.sparing-edit-schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sparing-edit-schedule-grid label span{display:block;font-size:9px;color:#64898b;font-weight:900;margin:0 0 4px}.sparing-edit-note{margin-top:10px;padding:9px 10px;border-radius:11px;background:#f0f8f7;color:#457679;font-size:9px;font-weight:750;line-height:1.4}.sparing-edit-footer{display:flex;gap:8px;margin-top:14px}.sparing-edit-footer button{min-height:42px;border-radius:12px;border:0;font-size:10px;font-weight:950;cursor:pointer}.sparing-edit-cancel{width:34%;background:#f3f0ea;color:#0e3638}.sparing-edit-save{flex:1;background:#165255;color:#fff;box-shadow:0 8px 18px rgba(22,82,85,.18)}.sparing-edit-save:disabled{opacity:.55;cursor:wait}@media(max-width:640px){.sparing-edit-overlay{padding:8px}.sparing-edit-modal{padding:13px;border-radius:19px;max-height:94vh}.sparing-edit-grid{grid-template-columns:1fr}.sparing-edit-schedule-grid{grid-template-columns:1fr 1fr}.sparing-edit-head h3{font-size:15px}.sparing-edit-logo-preview{width:58px;height:58px;flex-basis:58px}.sparing-edit-footer{position:sticky;bottom:0;background:rgba(253,251,247,.98);padding-top:8px}}#modal-sparing-edit.sparing-edit-overlay{z-index:2147483647!important}</style>
@@ -3516,17 +3510,15 @@ Alur pengeluaran: dipotong dari sumber uang yang dipilih saat input (Uang Lapang
 </div>
 
 <div class="hidden" id="page-loyalty-reward">
-  <div class="lra-card">
-    <div class="lra-head">
-      <button type="button" class="lra-back" onclick="navigateBack()" aria-label="Kembali"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
-      <div><h2>TEAM LOYALTY REWARD</h2><p>Non member saja · 30 hari terakhir · 5 poin = voucher Rp50.000</p></div>
-    </div>
-    <div class="lra-bar"><input id="lra-search" type="text" placeholder="Cari nama tim..." autocomplete="off"><button type="button" id="lra-sync">Sinkron Sekarang</button></div>
-    <div id="lra-status">Memuat...</div>
-    <div class="lra-scroll"><table><thead><tr><th>Tim</th><th class="c">Poin</th><th class="c">Progres</th><th class="c">Voucher</th><th class="c">Terpakai</th><th class="c">Tersedia</th><th class="c">Customer</th><th class="c">WhatsApp</th></tr></thead><tbody id="lra-body"></tbody></table></div>
-    <div class="lra-sub">Detail catatan pelunasan (isi kolom cari)</div>
-    <div id="lra-detail"></div>
+  <div class="lra-head">
+    <button type="button" class="lra-back" onclick="navigateBack()" aria-label="Kembali"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+    <p>Khusus non member, 30 hari terakhir.<br>5 poin = voucher Rp50.000.</p>
   </div>
+  <div class="lra-bar"><input id="lra-search" type="text" placeholder="Cari nama tim..." autocomplete="off"><button type="button" id="lra-sync">Sinkron</button></div>
+  <div class="lra-sum"><span><b id="lra-n">0</b>tim berpoin</span><span><b id="lra-v">0</b>voucher tersedia</span></div>
+  <div id="lra-status">Memuat...</div>
+  <div id="lra-body"></div>
+  <div id="lra-detail"></div>
 </div>
 <div class="hidden" id="page-ulasan">
   <div class="ula-card">
@@ -7502,19 +7494,26 @@ function render(){
     var used=r.used[k]||0;
     return{k:k,nama:c.nama||r.nama[k]||k,poin:poinHit,saved:Number(c.poin||0),used:used,earned:Math.floor(poinHit/TARGET),last:String(r.last[k]||c.terakhirMain||""),upd:Number(c.updatedAt||0)}
   }).filter(function(x){return!isVs(x.nama)&&!isVs(x.k)&&!bebas(x.k)}).filter(function(x){return!q||x.k.indexOf(q)>=0}).sort(function(a,b){return b.poin-a.poin||(a.last===b.last?0:(b.last>a.last?1:-1))||b.upd-a.upd||a.nama.localeCompare(b.nama,"id")});
+  if(!q)rows=rows.filter(function(x){return x.poin>0||x.used>0});
+  var sum=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v};
+  var semua=Object.keys(r.poin).filter(function(k){return!bebas(k)&&!isVs(k)});
+  sum("lra-n",semua.length);
+  sum("lra-v",semua.reduce(function(t,k){return t+Math.max(0,Math.floor(r.poin[k]/TARGET)-(r.used[k]||0))},0));
   var tb=document.getElementById("lra-body");
-  if(tb)tb.innerHTML=rows.length?rows.map(function(x){
-    var av=Math.max(0,x.earned-x.used),sync=x.saved===x.poin;
-    return'<tr><td><b>'+esc(x.nama)+'</b></td><td class="c" data-label="Poin">'+x.poin+'</td><td class="c" data-label="Progres">'+(x.poin%TARGET)+'/'+TARGET+'</td><td class="c" data-label="Voucher">'+x.earned+'</td><td class="c" data-label="Terpakai">'+x.used+'</td><td class="c" data-label="Tersedia"><b'+(av?' class="av"':"")+'>'+av+'</b></td><td class="c" data-label="Customer">'+(sync?"✅":"⏳")+'</td><td class="c wa"><button type="button" class="lra-wa" data-wa-k="'+esc(x.k)+'" title="Kirim pengingat via WhatsApp"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg> Ingatkan</button></td></tr>'
-  }).join(""):'<tr><td colspan="8" class="empty">Belum ada tim berpoin'+(q?" untuk pencarian ini":"")+".</td></tr>";
+  if(tb)tb.innerHTML=rows.length?rows.map(function(x,i){
+    var av=Math.max(0,x.earned-x.used),sisa=x.poin%TARGET,isi=sisa||(x.poin?TARGET:0),dots="";
+    for(var d=0;d<TARGET;d++)dots+=d<isi?'<i class="on"></i>':'<i></i>';
+    return'<div class="lra-row"><div class="lra-no">'+(i+1)+'</div><div class="lra-info"><div class="lra-name">'+esc(x.nama)+'</div><div class="lra-meta">'+dots+'<span>'+x.poin+' poin</span>'+(av?'<span class="av">'+av+' voucher</span>':"")+(x.used?'<span>'+x.used+' terpakai</span>':"")+(x.saved===x.poin?"":'<span>⏳ belum terkirim</span>')+'</div></div><button type="button" class="lra-wa" data-wa-k="'+esc(x.k)+'" aria-label="Ingatkan lewat WhatsApp" title="Ingatkan lewat WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg></button></div>'
+  }).join(""):'<div class="empty">Belum ada tim berpoin'+(q?" untuk pencarian ini":"")+".</div>";
   var st=document.getElementById("lra-status");
-  if(st)st.innerHTML=esc(lastMsg||"Belum disinkronkan.")+"<br><small>Periode poin: <b>"+cutoffStr()+"</b> s/d <b>"+todayStr()+"</b> (30 hari terakhir, bergeser tiap hari) · khusus non member<br>Catatan pelunasan terbaca: <b>"+r.total+"</b> · dihitung poin: <b>"+r.log.filter(function(x){return x.ok}).length+"</b> · tim berpoin: <b>"+Object.keys(r.poin).length+"</b></small>";
+  var tg=function(t){return t.split("-").reverse().join("/")};
+  if(st)st.innerHTML=esc(lastMsg||"Belum disinkronkan.")+"<br>Periode "+tg(cutoffStr())+" sampai "+tg(todayStr());
   var dt=document.getElementById("lra-detail");
   if(dt){
-    if(!q){dt.innerHTML='<div class="empty">Ketik nama tim di kolom cari untuk melihat catatan pelunasan yang dibaca &amp; alasan dihitung / tidak.</div>'}
+    if(!q){dt.innerHTML=""}
     else{
       var L=r.log.filter(function(x){return x.k.indexOf(q)>=0});
-      dt.innerHTML=L.length?L.map(function(x){return'<div class="lr '+(x.ok?"ok":"no")+'"><b>'+esc(x.tim)+"</b> · "+esc(x.tgl)+" "+esc(x.jam)+"<br><small>"+(x.ok?"✅ ":"❌ ")+esc(x.why)+"</small></div>"}).join(""):'<div class="empty">Tidak ada catatan pelunasan untuk tim ini di data admin. Pastikan pelunasan lapangannya sudah disimpan lewat menu Uang Masuk (ket "Pelunasan ...").</div>'
+      dt.innerHTML='<div class="lra-sub">Catatan pelunasan</div>'+(L.length?L.map(function(x){return'<div class="lr '+(x.ok?"ok":"no")+'"><b>'+esc(x.tim)+"</b> · "+esc(x.tgl)+" "+esc(x.jam)+"<br><small>"+(x.ok?"✅ ":"❌ ")+esc(x.why)+"</small></div>"}).join(""):'<div class="empty">Tidak ada catatan pelunasan untuk tim ini di data admin. Pastikan pelunasan lapangannya sudah disimpan lewat menu Uang Masuk (ket "Pelunasan ...").</div>')
     }
   }
 }
@@ -8078,23 +8077,6 @@ html body main #page-jadwal #today-schedule-panel #today-schedule-list .schedule
 </style>
 <style id="loyalty-admin-standalone-cards-v1">
 /* Team Loyalty Reward (admin): tiap bagian berdiri sendiri, tanpa kartu pembungkus besar */
-#page-loyalty-reward .lra-card{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important}
-#page-loyalty-reward .lra-head,
-#page-loyalty-reward .lra-bar,
-#page-loyalty-reward #lra-status,
-#page-loyalty-reward #lra-detail{background:#fff;border:1px solid #f1ede6;border-radius:20px;box-shadow:0 8px 24px rgba(19,90,93,.10);padding:14px;margin:0 0 12px}
-#page-loyalty-reward .lra-bar{padding:10px}
-#page-loyalty-reward #lra-status{background:#fff;margin-bottom:14px}
-#page-loyalty-reward #lra-detail{padding:0;background:transparent;border:0;box-shadow:none}
-#page-loyalty-reward .lra-sub{margin:16px 4px 8px}
-#page-loyalty-reward .lra-scroll{overflow:visible}
-#page-loyalty-reward tr{background:#fff !important;border:1px solid #f1ede6 !important;border-radius:20px !important;box-shadow:0 8px 24px rgba(19,90,93,.12) !important;margin-bottom:14px !important;padding:14px !important}
-#page-loyalty-reward td{background:#f8f6f2 !important}
-#page-loyalty-reward td:first-child,
-#page-loyalty-reward td.wa,
-#page-loyalty-reward td[colspan]{background:none !important}
-#page-loyalty-reward td.empty{background:#fff !important;border-radius:20px;box-shadow:0 8px 24px rgba(19,90,93,.10)}
-#page-loyalty-reward .lr{box-shadow:0 4px 14px rgba(19,90,93,.08)}
 </style>
 <style id="jadwal-desktop-rapi-v1">
 /* Desktop saja: kartu jadwal lebih rapi (HP tidak diubah) */
