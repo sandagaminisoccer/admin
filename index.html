@@ -9047,6 +9047,10 @@ window.kirimUlasanKePelanggan=function(waEnc,namaEnc){
 #page-ajak-main summary::-webkit-details-marker{display:none}
 #page-ajak-main #aj-list{font-size:13px;color:#64898b}
 #page-ajak-main .aj-row{color:#0f292a}
+#page-ajak-main #aj-target{font-size:13px;font-weight:700;background:#fef3c7;color:#92400e;border-radius:10px;padding:9px 12px;margin:8px 0}
+#page-ajak-main #aj-target.ok{background:#dcfce7;color:#166534}
+#page-ajak-main .aj-grup{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding:8px 10px;border-radius:10px;background:#f8f6f2;color:#335355;font-size:12px;font-weight:800}
+#page-ajak-main .aj-grup.ok{background:#e6f3f1;color:#135a5d}
 #page-ajak-main .aj-ic{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#e6f3f1;color:#135a5d}
 #page-ajak-main .aj-judul{flex:1;min-width:0}
 #page-ajak-main .aj-judul b{display:block;font-size:14px}
@@ -9065,7 +9069,7 @@ window.kirimUlasanKePelanggan=function(waEnc,namaEnc){
 var AWAL="Kami admin Sandaga Minisoccer 1. Kami lihat nomor kakak ada di grup Sandaga. Kalau lagi cari jadwal main, kami siap bantu cek jam kosong ya kak. Terima kasih 🙏";
 var lama=document.getElementById("page-loyalty-reward");if(!lama)return;
 var pg=document.createElement("div");pg.id="page-ajak-main";pg.className="hidden";
-pg.innerHTML='<div class="aj-box"><label>Tawarkan jadwal ke nomor yang belum pernah main.</label><input id="aj-no" type="tel" inputmode="tel" placeholder="Nomor WA (08xxxxxxxxxx)" autocomplete="off"><input id="aj-nama" type="text" placeholder="Nama tim (boleh kosong)" autocomplete="off"><div id="aj-info"></div><button type="button" id="aj-kirim">Kirim ke WA</button><small style="margin:8px 0 0;text-align:center">Setelah WhatsApp terbuka, tekan kirim.</small></div><details class="aj-box"><summary><span class="aj-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3zM14.5 7.5l3 3"/></svg></span><span class="aj-judul"><b>Ubah isi pesan</b><em>Atur teks penawaran</em></span><span class="aj-panah"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary><label for="aj-pesan">Isi pesan</label><textarea id="aj-pesan" rows="6"></textarea><small>Salam pembuka ditambahkan otomatis, tidak perlu diketik.</small><label>Contoh pesan yang diterima</label><div id="aj-contoh"></div><button type="button" id="aj-simpan">Simpan pesan</button></details><div class="aj-box"><b id="aj-jml">Sudah dikirim</b><input id="aj-cari" type="search" placeholder="Cari nomor atau nama..."><div id="aj-list"></div></div>';
+pg.innerHTML='<div class="aj-box"><label>Tawarkan jadwal ke nomor yang belum pernah main.</label><input id="aj-no" type="tel" inputmode="tel" placeholder="Nomor WA (08xxxxxxxxxx)" autocomplete="off"><input id="aj-nama" type="text" placeholder="Nama tim (boleh kosong)" autocomplete="off"><div id="aj-info"></div><button type="button" id="aj-kirim">Kirim ke WA</button><small style="margin:8px 0 0;text-align:center">Setelah WhatsApp terbuka, tekan kirim.</small></div><details class="aj-box"><summary><span class="aj-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3zM14.5 7.5l3 3"/></svg></span><span class="aj-judul"><b>Ubah isi pesan</b><em>Atur teks penawaran</em></span><span class="aj-panah"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary><label for="aj-pesan">Isi pesan</label><textarea id="aj-pesan" rows="6"></textarea><small>Salam pembuka ditambahkan otomatis, tidak perlu diketik.</small><label>Contoh pesan yang diterima</label><div id="aj-contoh"></div><button type="button" id="aj-simpan">Simpan pesan</button></details><div class="aj-box"><b id="aj-jml">Sudah dikirim</b><div id="aj-target"></div><input id="aj-cari" type="search" placeholder="Cari nomor atau nama..."><div id="aj-list"></div></div>';
 lama.insertAdjacentElement("afterend",pg);
 pg.querySelector("#aj-cari").style.display="none";
 var $=function(i){return document.getElementById(i)},data={},tim={},fb,siap=false,dimuat=false,yakin="";
@@ -9073,6 +9077,15 @@ function norm(v){var d=String(v||"").replace(/\D/g,"");if(d[0]==="0")d="62"+d.sl
 function bersih(t){return String(t).replace(/^\s*\{sapaan\}\s*,?\s*/,"").replace(/^kami/,"Kami")}
 function susun(){var n=$("aj-nama").value.trim();var j=new Date().getHours(),w=j>=4&&j<11?"pagi":j>=11&&j<15?"siang":j>=15&&j<18?"sore":"malam";return"Selamat "+w+(n?" tim "+n:" kak")+",\n\n"+$("aj-pesan").value.trim()}
 function contoh(){$("aj-contoh").textContent=susun()}
+var jaga={},TARGET=5;
+function kunci(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function sekarang(){
+  var d=new Date(),h=d.getHours(),shift=h>=7&&h<=15?"pagi":"malam";if(h<7)d.setDate(d.getDate()-1);
+  var k=kunci(d),x=Object.values(jaga).find(function(j){return j&&j.tanggal===k&&j.shift===shift}),nama=x&&x.nama||"";
+  if(!nama)try{nama=window.getAdminShiftName(k,shift)||""}catch(e){}
+  return{admin:String(nama).trim()||"Admin belum diatur",shift:shift,shiftTgl:k};
+}
+function grup(x){return x.shiftTgl?x.shiftTgl+"|"+x.shift+"|"+x.admin:""}
 function info(t){$("aj-info").textContent=t}
 function tgl(t){return new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}
 function daftar(){
@@ -9080,21 +9093,34 @@ function daftar(){
   $("aj-cari").style.display=semua.length?"":"none";
   if(!semua.length)box.textContent="Belum ada nomor yang dikirimi.";
   $("aj-jml").textContent="Sudah dikirim ("+semua.length+")";
-  semua.sort(function(a,b){return data[b].tgl-data[a].tgl}).forEach(function(n){
-    var x=data[n],teks="0"+n.slice(2)+(x.nama?" · "+x.nama:"");
-    if(q&&teks.toLowerCase().indexOf(q)<0)return;
+  var jml={},urut={},kini=sekarang(),ki=grup(kini),akhir=null;
+  semua.forEach(function(n){var g=grup(data[n]);jml[g]=(jml[g]||0)+1;urut[g]=Math.max(urut[g]||0,data[n].tgl)});
+  var c=jml[ki]||0,st=$("aj-target");
+  st.textContent=kini.admin+" · Shift "+kini.shift+": "+c+" dari "+TARGET+(c>=TARGET?" ✓ tercapai":"");
+  st.className=c>=TARGET?"ok":"";
+  semua.sort(function(a,b){var A=grup(data[a]),B=grup(data[b]);return urut[B]-urut[A]||A.localeCompare(B)||data[b].tgl-data[a].tgl}).forEach(function(n){
+    var x=data[n],teks="0"+n.slice(2)+(x.nama?" · "+x.nama:""),g=grup(x);
+    if(q&&(teks+" "+(x.admin||"")).toLowerCase().indexOf(q)<0)return;
+    if(g!==akhir){
+      akhir=g;var h=document.createElement("div"),j=document.createElement("span"),k=document.createElement("b");
+      h.className="aj-grup"+(jml[g]>=TARGET?" ok":"");
+      j.textContent=g?x.admin+" · "+tgl(x.shiftTgl+"T12:00:00")+", shift "+x.shift:"Tanpa keterangan admin";
+      k.textContent=g?jml[g]+"/"+TARGET:jml[g];h.append(j,k);box.appendChild(h);
+    }
     var r=document.createElement("div"),a=document.createElement("span"),b=document.createElement("span");
-    r.className="aj-row";a.textContent=teks;b.textContent=tgl(x.tgl);r.append(a,b);box.appendChild(r);
+    r.className="aj-row";a.textContent=teks;
+    b.textContent=new Date(x.tgl).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});r.append(a,b);box.appendChild(r);
   });
 }
 function muat(){
   if(dimuat)return;fb=window.__loyaltyFb;if(!fb){setTimeout(muat,1000);return}
   dimuat=true;$("aj-pesan").value=AWAL;contoh();
   fb.onValue(fb.ref(fb.db,"ajakMain"),function(s){data=s.val()||{};siap=true;daftar()},function(){info("Riwayat tidak bisa dibaca. Cek rules Firebase untuk ajakMain.")});
+  fb.onValue(fb.ref(fb.db,"adminJaga"),function(s){jaga=s.val()||{};daftar()},function(){});
   fb.onValue(fb.ref(fb.db,"ajakMainPesan"),function(s){if(s.val()){$("aj-pesan").value=bersih(s.val());contoh()}},function(){});
   fb.onValue(fb.ref(fb.db,"teamProfiles"),function(s){tim={};Object.values(s.val()||{}).forEach(function(t){var n=norm(t&&t.wa);if(n)tim[n]=t.nama})},function(){});
 }
-window.openAjakMain=function(){if(dimuat)contoh();(window.quickMoreOpen||window.showPage)("ajak-main");muat()};
+window.openAjakMain=function(){if(dimuat){contoh();daftar()}(window.quickMoreOpen||window.showPage)("ajak-main");muat()};
 $("aj-cari").addEventListener("input",daftar);
 $("aj-pesan").addEventListener("input",function(){contoh();$("aj-simpan").textContent="Simpan pesan"});
 $("aj-nama").addEventListener("input",contoh);
@@ -9107,7 +9133,7 @@ $("aj-kirim").addEventListener("click",function(){
   if(ada&&yakin!==n){yakin=n;info(ada);this.textContent="Tetap kirim";return}
   var pesan=susun();
   window.open("https://wa.me/"+n+"?text="+encodeURIComponent(pesan),"_blank","noopener");
-  fb.update(fb.ref(fb.db,"ajakMain/"+n),{nama:nama,tgl:Date.now()}).catch(function(){info("Riwayat gagal disimpan. Cek rules Firebase untuk ajakMain.")});
+  if(!data[n])fb.update(fb.ref(fb.db,"ajakMain/"+n),Object.assign({nama:nama,tgl:Date.now()},sekarang())).catch(function(){info("Riwayat gagal disimpan. Cek rules Firebase untuk ajakMain.")});
   yakin="";info("");this.textContent="Kirim ke WA";$("aj-no").value="";$("aj-nama").value="";contoh();
 });
 $("aj-simpan").addEventListener("click",function(){
