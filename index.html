@@ -7354,6 +7354,9 @@ if(document.readyState==="complete")setTimeout(registerPush,2500);else window.ad
 "use strict";
 if(window.__loyaltyRewardSyncV1)return;window.__loyaltyRewardSyncV1=true;
 var TARGET=5,VALUE=50000;
+/* Tim FREE: tidak ikut reward. Tambah nama lain di daftar ini (huruf kecil). */
+var TANPA_REWARD=["polres"];
+function bebas(n){var s=" "+String(n||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";return TANPA_REWARD.some(function(t){return s.indexOf(" "+t+" ")>=0})}
 function key(n){return String(n||"").toLowerCase().replace(/\s*\(booking\)\s*$/i,"").replace(/\s+/g," ").trim().replace(/[.#$\/\[\]]/g,"_")}
 function clean(n){return String(n||"").replace(/\s*\(Booking\)\s*$/i,"").trim()}
 function isVs(n){return/\s+vs\.?\s+/i.test(String(n||""))}
@@ -7398,6 +7401,7 @@ function compute(pem,bk,spr){
       n=baseTim(n);
       if(!n){return}
       if(p.batal||p.cancel||p.dibatalkan){row(n,false,"dibatalkan");return}
+      if(bebas(n)){row(n,false,"tim free, tidak ikut reward");return}
       if(isMember(st)){row(n,false,"status Member");return}
       if(mem[key(n)]){row(n,false,"tim terdaftar sebagai member");return}
       if(!pi[0]){row(n,false,pi[1]);return}
@@ -7497,7 +7501,7 @@ function render(){
     var c=(cache||{})[k]||{};var poinHit=r.poin[k]||0;
     var used=r.used[k]||0;
     return{k:k,nama:c.nama||r.nama[k]||k,poin:poinHit,saved:Number(c.poin||0),used:used,earned:Math.floor(poinHit/TARGET),last:String(r.last[k]||c.terakhirMain||""),upd:Number(c.updatedAt||0)}
-  }).filter(function(x){return!isVs(x.nama)&&!isVs(x.k)}).filter(function(x){return!q||x.k.indexOf(q)>=0}).sort(function(a,b){return b.poin-a.poin||(a.last===b.last?0:(b.last>a.last?1:-1))||b.upd-a.upd||a.nama.localeCompare(b.nama,"id")});
+  }).filter(function(x){return!isVs(x.nama)&&!isVs(x.k)&&!bebas(x.k)}).filter(function(x){return!q||x.k.indexOf(q)>=0}).sort(function(a,b){return b.poin-a.poin||(a.last===b.last?0:(b.last>a.last?1:-1))||b.upd-a.upd||a.nama.localeCompare(b.nama,"id")});
   var tb=document.getElementById("lra-body");
   if(tb)tb.innerHTML=rows.length?rows.map(function(x){
     var av=Math.max(0,x.earned-x.used),sync=x.saved===x.poin;
