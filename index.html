@@ -5619,7 +5619,7 @@ ${bookingCount} data booking utama/legacy terkait juga akan dihapus.`:"Yakin ing
                 </div>
             `;getMonthlyTables().forEach(item=>{const section=document.createElement("div");section.style.cssText="margin-bottom:20px;border:1px solid #e1d9cb;border-radius:12px;overflow:hidden;background:#fff;";const title=document.createElement("div");title.textContent=item.title;title.style.cssText="padding:10px 12px;background:#175154;color:#cffafe;font-size:13px;font-weight:900;text-align:center;";section.appendChild(title);const clone=item.table.cloneNode(true);clone.style.cssText="width:100%;border-collapse:collapse;background:#fff;color:#0f292a;font-size:9px;";clone.querySelectorAll("th,td").forEach(cell=>{cell.style.border="1px solid #94b6b8";cell.style.padding="5px 4px";cell.style.textAlign="center";cell.style.verticalAlign="middle";cell.style.background="#fff";cell.style.color="#0f292a"});section.appendChild(clone);card.appendChild(section)});const summary=getSummaryTable();if(summary.table){const section=document.createElement("div");section.style.cssText="border:1px solid #e1d9cb;border-radius:12px;overflow:hidden;background:#fff;";const title=document.createElement("div");title.textContent=summary.title;title.style.cssText="padding:10px 12px;background:#78350f;color:#fff7ed;font-size:13px;font-weight:900;text-align:center;";section.appendChild(title);const clone=summary.table.cloneNode(true);clone.style.cssText="width:100%;border-collapse:collapse;background:#fff;color:#0f292a;font-size:10px;";clone.querySelectorAll("th,td").forEach(cell=>{cell.style.border="1px solid #94b6b8";cell.style.padding="7px 6px";cell.style.textAlign="center";cell.style.verticalAlign="middle";cell.style.color="#0f292a"});section.appendChild(clone);card.appendChild(section)}const footer=document.createElement("div");footer.style.cssText="margin-top:14px;text-align:right;font-size:11px;font-weight:800;color:#476769;";footer.textContent=`Jumlah Aktual Jam Main: ${document.getElementById("monthly-total-jam")?.innerText||"0"} Jam`;card.appendChild(footer);root.appendChild(card);document.body.appendChild(root);await new Promise(resolve=>setTimeout(resolve,150));const canvas=await html2canvas(root,{scale:2,backgroundColor:"#f6f4f0",useCORS:true,logging:false,width:1400});const link=document.createElement("a");link.download=`Monthly-Recap-${info.value}.jpg`;link.href=canvas.toDataURL("image/jpeg",.95);link.click();root.remove()}catch(error){document.getElementById("monthly-recap-jpg-v5")?.remove();console.error("Monthly JPG error:",error);alert("Gagal membuat JPG Monthly Recap: "+error.message)}};window.downloadMonthlyRecapExcel=async function(){if(typeof ExcelJS==="undefined"){try{await window.__loadLib("ExcelJS")}catch(_){alert("Fitur Excel membutuhkan koneksi internet.");return}}try{let mergeTitle2=function(row,colStart,colEnd,value,fill,fontColor="FFFFFFFF"){ws.mergeCells(row,colStart,row,colEnd);const cell=ws.getCell(row,colStart);cell.value=value;cell.font={name:"Arial",size:14,bold:true,color:{argb:fontColor}};cell.alignment={horizontal:"center",vertical:"middle"};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}};cell.border=border;ws.getRow(row).height=26},addMatrix2=function(matrix,startRow,title){const maxCols=Math.max(1,...matrix.map(r=>r.length));mergeTitle2(startRow,1,maxCols,title,"FF172554","FFCFFAFE");let rowNo=startRow+1;matrix.forEach((values,rowIndex)=>{const row=ws.getRow(rowNo);values.forEach((value,colIndex)=>{const cell=row.getCell(colIndex+1);cell.value=value;cell.border=border;cell.alignment={horizontal:"center",vertical:"middle",wrapText:true};cell.font={name:"Arial",size:9,bold:rowIndex===0};if(rowIndex===0){cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0E7490"}};cell.font={name:"Arial",size:9,bold:true,color:{argb:"FFFFFFFF"}}}else if(rowIndex%2===0){cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF8FAFC"}}}});row.height=23;rowNo++});return rowNo+1};var mergeTitle=mergeTitle2,addMatrix=addMatrix2;ensureMonthlyRendered();const info=monthlyInfo();const workbook=new ExcelJS.Workbook;workbook.creator="ADMIN SANDAGA MINISOCCER";workbook.created=new Date;const ws=workbook.addWorksheet("Monthly Recap",{views:[{showGridLines:false}]});const border={top:{style:"thin",color:{argb:"FF94A3B8"}},left:{style:"thin",color:{argb:"FF94A3B8"}},bottom:{style:"thin",color:{argb:"FF94A3B8"}},right:{style:"thin",color:{argb:"FF94A3B8"}}};ws.mergeCells(1,1,1,12);const main=ws.getCell(1,1);main.value=info.title;main.font={name:"Arial",size:18,bold:true,color:{argb:"FFFFFFFF"}};main.alignment={horizontal:"center",vertical:"middle"};main.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0F172A"}};main.border=border;ws.getRow(1).height=32;ws.mergeCells(2,1,2,12);const sub=ws.getCell(2,1);sub.value="REKAPITULASI AKTIVITAS LAPANGAN BULANAN";sub.font={name:"Arial",size:11,bold:true,color:{argb:"FF334155"}};sub.alignment={horizontal:"center",vertical:"middle"};sub.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE2E8F0"}};sub.border=border;ws.getRow(2).height=22;let current=4;getMonthlyTables().forEach(item=>{current=addMatrix2(item.matrix,current,item.title)});const summary=getSummaryTable();if(summary.matrix.length){const maxCols=Math.max(2,...summary.matrix.map(r=>r.length));mergeTitle2(current,1,maxCols,summary.title,"FF78350F","FFFFF7ED");current++;summary.matrix.forEach((values,rowIndex)=>{const row=ws.getRow(current);values.forEach((value,colIndex)=>{const cell=row.getCell(colIndex+1);cell.value=value;cell.border=border;cell.alignment={horizontal:colIndex===0?"left":"center",vertical:"middle",wrapText:true};cell.font={name:"Arial",size:9,bold:true};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:rowIndex%2===0?"FFFFFBEB":"FFFFFFFF"}}});row.height=23;current++})}for(let c=1;c<=Math.max(2,ws.columnCount);c++){ws.getColumn(c).width=c===1?25:13}const buffer=await workbook.xlsx.writeBuffer();const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download=`Monthly-Recap-${info.value}.xlsx`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1e3)}catch(error){console.error("Monthly Excel error:",error);alert("Gagal membuat Excel Monthly Recap: "+error.message)}}})();</script>
 
-<script id="native-device-back-navigation">(function(){const APP_STATE_KEY="sandagaAdminPage";let applyingHistoryState=false;let navigationReady=false;function makeState(page,sub=null){return{[APP_STATE_KEY]:true,page:page||"jadwal",sub:sub||null}}function currentState(){const visiblePage=Array.from(document.querySelectorAll("main > div")).find(el=>!el.classList.contains("hidden"));const page=visiblePage?visiblePage.id.replace(/^page-/,""):"jadwal";if(page==="daily-recap"){const sub=["lapangan","minuman","pengeluaran","ringkasan"].find(id=>{const el=document.getElementById("sub-page-"+id);return el&&!el.classList.contains("hidden")});return makeState(page,sub)}return makeState(page)}function applyState(state){const safe=state&&state[APP_STATE_KEY]?state:makeState("jadwal");applyingHistoryState=true;try{if(safe.page==="daily-recap"){window.showPage("daily-recap");if(safe.sub&&typeof window.showDailySub==="function"){window.showDailySub(safe.sub)}else if(typeof window.backToDailyMenu==="function"){window.backToDailyMenu()}}else{window.showPage(safe.page||"jadwal")}}finally{applyingHistoryState=false}}const originalShowPage=window.showPage;const originalShowDailySub=window.showDailySub;if(typeof originalShowPage==="function"){window.showPage=function(id){originalShowPage.call(this,id);if(navigationReady&&!applyingHistoryState){const next=makeState(id);const cur=history.state;if(!cur||cur.page!==next.page||cur.sub!==next.sub){history.pushState(next,"",location.href)}}}}if(typeof originalShowDailySub==="function"){window.showDailySub=function(sub){originalShowDailySub.call(this,sub);if(navigationReady&&!applyingHistoryState){const next=makeState("daily-recap",sub);const cur=history.state;if(!cur||cur.page!==next.page||cur.sub!==next.sub){history.pushState(next,"",location.href)}}}}history.replaceState(makeState("jadwal"),"",location.href);navigationReady=true;window.navigateBack=function(){const state=currentState();applyingHistoryState=true;try{if(state.page==="daily-recap"&&state.sub){if(typeof originalShowPage==="function")originalShowPage("jadwal");else if(typeof window.showPage==="function")window.showPage("jadwal");history.replaceState(makeState("jadwal"),"",location.href);return false}if(typeof originalShowPage==="function")originalShowPage("jadwal");else if(typeof window.showPage==="function")window.showPage("jadwal");history.replaceState(makeState("jadwal"),"",location.href)}finally{applyingHistoryState=false}return false};window.addEventListener("popstate",function(event){const state=event.state;applyingHistoryState=true;try{if(state&&state[APP_STATE_KEY]){if(state.page==="daily-recap"&&state.sub){if(typeof originalShowPage==="function")originalShowPage("jadwal");else if(typeof window.showPage==="function")window.showPage("jadwal");history.replaceState(makeState("jadwal"),"",location.href)}else{applyState(state)}}else{if(typeof originalShowPage==="function")originalShowPage("jadwal");else if(typeof window.showPage==="function")window.showPage("jadwal");history.replaceState(makeState("jadwal"),"",location.href)}}finally{applyingHistoryState=false}});document.querySelectorAll(".sticky-back-btn").forEach(btn=>{btn.type="button";btn.onclick=function(event){event.preventDefault();event.stopPropagation();return window.navigateBack()}})})();</script>
+
 
 
 
@@ -9220,6 +9220,100 @@ $("aj-simpan").addEventListener("click",function(){
   var b=this;if(!fb)return;
   fb.update(fb.ref(fb.db),{ajakMainPesan:$("aj-pesan").value}).then(function(){b.textContent="Tersimpan"},function(){b.textContent="Gagal menyimpan"});
 });
+})();
+</script>
+<script id="back-hp-v2">
+/* ===== Tombol / gesture Back HP: tutup popup dulu, lalu kembali ke menu sebelumnya ===== */
+(function(){
+  var SUB=["lapangan","minuman","pengeluaran","ringkasan"];
+  var POPUP=("adm-pwa-modal app-success-overlay asp-overlay atur-member-chooser-overlay bk-sheet customer-tagihan-overlay daily-report-ios-save-overlay daily-sub-modal-glass daily-sub-modal-glass-v6 jdp-modal kirim-ulasan-overlay ku-zoom-layer mdi-overlay minuman-date-modal minuman-edit-modal-overlay minuman-history-calendar-overlay minuman-history-modal-overlay modal-alasan-batal modal-cek-bentrok modal-edit-member-one-day modal-edit-member-permanent modal-edit-member-tanpa-jadwal modal-edit-pelunasan-member modal-edit-pemasukan modal-edit-pengeluaran modal-libur-member modal-team-logo-editor pp-lightbox promo-diskon-modal riwayat-date-picker-overlay setor-tunai-calendar-overlay slip-gaji-ios-overlay sparing-chooser-overlay today-schedule-date-modal today-schedule-history-modal uang-keluar-calendar-overlay uang-keluar-source-calendar-overlay uang-masuk-custom-dropdown-overlay uang-masuk-manual-backdrop uang-masuk-manual-calendar-overlay um-backdrop modal-edit-booking modal-sparing-edit modal-edit-wa-nonmember modal-edit-status-riwayat modern-dialog-root pm-sheet").split(" ");
+  var KELAS=["is-open","open","show","on","um-on","um-open"];
+  var $=function(id){return document.getElementById(id)};
+  var tetap=POPUP.filter($); /* popup bawaan HTML: tidak boleh dihapus */
+
+  function tampil(e){
+    if(!e||!e.getClientRects().length)return false;
+    var s=getComputedStyle(e);
+    return s.visibility!=="hidden"&&s.pointerEvents!=="none"&&e.getAttribute("aria-hidden")!=="true";
+  }
+  function teratas(){
+    var z=function(e){return parseInt(getComputedStyle(e).zIndex,10)||0};
+    return POPUP.map($).filter(tampil).sort(function(a,b){
+      return z(a)-z(b)||(a.compareDocumentPosition(b)&4?-1:1);
+    });
+  }
+  function tutup(e){
+    var tombol=Array.prototype.slice.call(e.querySelectorAll('button,[role="button"]'));
+    var b=e.querySelector('[data-act="batal"],[data-k="tutup"],[data-a="x"],[aria-label^="Tutup"]')
+      ||tombol.find(function(t){return /^\W*(batal|tutup|kembali)\W*$|^\s*[✕×✖]\s*$/i.test(t.textContent)})
+      ||(e.id==="modern-dialog-root"&&tombol.length===1&&tombol[0]);
+    if(b)b.click();else e.click();
+    setTimeout(function(){
+      if(!e.isConnected||!tampil(e))return;
+      e.click();
+      if(!e.isConnected||!tampil(e))return;
+      KELAS.forEach(function(k){e.classList.remove(k)});
+      e.setAttribute("aria-hidden","true");
+      if(tetap.indexOf(e.id)<0)e.remove();
+      document.body.style.overflow="";
+    },350);
+  }
+  function menu(){
+    var p=Array.prototype.find.call(document.querySelectorAll("main > div"),function(d){return !d.classList.contains("hidden")});
+    var nama=p?p.id.replace(/^page-/,""):"jadwal";
+    if(nama==="daily-recap"){
+      var s=SUB.find(function(x){var e=$("sub-page-"+x);return e&&!e.classList.contains("hidden")});
+      if(s)nama+="/"+s;
+    }
+    return nama;
+  }
+  function buka(kunci){
+    var a=kunci.split("/");
+    if(a[0]==="jadwal"&&window.quickOpenSchedule)window.quickOpenSchedule();
+    else if(window.showPage)window.showPage(a[0]);
+    if(a[0]==="daily-recap"){
+      if(a[1]&&window.showDailySub)window.showDailySub(a[1]);
+      else if(!a[1]&&window.backToDailyMenu)window.backToDailyMenu();
+    }
+  }
+
+  var riwayat=[],terakhir="jadwal",didorong=0,abaikan=false,sibuk=false,jeda=0;
+  function sinkron(){
+    if(sibuk||abaikan)return;
+    var m=menu();
+    if(m!==terakhir){
+      var i=riwayat.indexOf(m);
+      if(i>=0)riwayat.length=i;else riwayat.push(terakhir);
+      terakhir=m;
+    }
+    var level=riwayat.length+teratas().length;
+    while(didorong<level)history.pushState({nav:++didorong},"",location.href);
+    if(didorong>level){var n=didorong-level;didorong=level;abaikan=true;history.go(-n)}
+  }
+  function nanti(){if(!jeda)jeda=setTimeout(function(){jeda=0;sinkron()},80)}
+
+  addEventListener("popstate",function(){
+    if(abaikan){abaikan=false;nanti();return}
+    if(!didorong)return;
+    didorong--;sibuk=true;
+    var p=teratas().pop();
+    if(p)tutup(p);
+    else if(riwayat.length)buka(riwayat[riwayat.length-1]);
+    setTimeout(function(){sibuk=false;sinkron()},500); /* tunggu animasi tutup */
+  });
+
+  window.navigateBack=function(){
+    if(didorong)history.back();else buka("jadwal");
+    return false;
+  };
+  document.querySelectorAll(".sticky-back-btn").forEach(function(b){
+    b.type="button";
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();return window.navigateBack()};
+  });
+
+  new MutationObserver(nanti).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]});
+  document.addEventListener("click",function(){setTimeout(sinkron,450)},true);
+  if(history.state&&history.state.nav){abaikan=true;history.go(-history.state.nav)}
 })();
 </script>
 </body>
