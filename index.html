@@ -7563,7 +7563,9 @@ function tandaiChat(list){
   },function(){toast("Tanda sudah di-chat gagal disimpan.",true)});
 }
 var perlu=[];
-document.addEventListener("click",function(e){if(e.target&&e.target.id==="lra-tandai"&&confirm("Tandai "+perlu.length+" tim sebagai sudah di-chat?"))tandaiChat(perlu)});
+document.addEventListener("click",function(e){var b=e.target;if(!b||b.id!=="lra-tandai")return;
+  if(!b.getAttribute("data-yakin")){b.setAttribute("data-yakin","1");b.textContent="Tekan lagi untuk yakin";return}
+  b.textContent="Menyimpan...";tandaiChat(perlu)});
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".lra-add");if(b)formWa(b.getAttribute("data-add-n"))});
 function render(){
   var page=document.getElementById("page-loyalty-reward");
