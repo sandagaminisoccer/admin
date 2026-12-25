@@ -7554,6 +7554,16 @@ function formWa(nama){
   });
 }
 window.__lraRender=function(){render()};
+function statusChat(k,last){if(cache===null)return"";var c=cache[k]||{};if(!c.chatTgl)return"Belum di-chat";return String(last||"")>String(c.chatLast||"")?"Poin baru":""}
+function tandaiChat(list){
+  if(!fb||!list.length)return;var up={};
+  list.forEach(function(x){var p="loyaltyReward/"+x.k+"/";up[p+"chatTgl"]=Date.now();up[p+"chatLast"]=x.last});
+  Promise.resolve(fb.update(fb.ref(fb.db),up)).then(function(){
+    list.forEach(function(x){cache=cache||{};cache[x.k]=Object.assign({},cache[x.k],{chatTgl:Date.now(),chatLast:x.last})});render();
+  },function(){toast("Tanda sudah di-chat gagal disimpan.",true)});
+}
+var perlu=[];
+document.addEventListener("click",function(e){if(e.target&&e.target.id==="lra-tandai"&&confirm("Tandai "+perlu.length+" tim sebagai sudah di-chat?"))tandaiChat(perlu)});
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".lra-add");if(b)formWa(b.getAttribute("data-add-n"))});
 function render(){
   var page=document.getElementById("page-loyalty-reward");
@@ -7567,15 +7577,24 @@ function render(){
     return{k:k,nama:c.nama||r.nama[k]||k,poin:poinHit,saved:Number(c.poin||0),used:used,earned:Math.floor(poinHit/TARGET),last:String(r.last[k]||c.terakhirMain||""),upd:Number(c.updatedAt||0)}
   }).filter(function(x){return!isVs(x.nama)&&!isVs(x.k)&&!bebas(x.k)}).filter(function(x){return!q||x.k.indexOf(q)>=0}).sort(function(a,b){return b.poin-a.poin||(a.last===b.last?0:(b.last>a.last?1:-1))||b.upd-a.upd||a.nama.localeCompare(b.nama,"id")});
   if(!q)rows=rows.filter(function(x){return x.poin>0||x.used>0});
+  rows.forEach(function(x){x.chat=x.poin>0?statusChat(x.k,x.last):""});
+  rows.sort(function(a,b){return(b.chat?1:0)-(a.chat?1:0)});
   var sum=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v};
   var semua=Object.keys(r.poin).filter(function(k){return!bebas(k)&&!isVs(k)});
   sum("lra-n",semua.length);
   sum("lra-v",semua.reduce(function(t,k){return t+Math.max(0,Math.floor(r.poin[k]/TARGET)-(r.used[k]||0))},0));
   var tb=document.getElementById("lra-body");
+  if(tb){
+    var bar=document.getElementById("lra-chatbar");
+    if(!bar){bar=document.createElement("div");bar.id="lra-chatbar";bar.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:800";tb.parentNode.insertBefore(bar,tb)}
+    perlu=q?[]:rows.filter(function(x){return x.chat});
+    bar.style.display=perlu.length?"flex":"none";
+    bar.innerHTML='<span>'+perlu.length+' tim perlu di-chat</span><button type="button" id="lra-tandai" style="border:0;border-radius:10px;padding:8px 10px;background:#92400e;color:#fff;font-weight:800;font-size:12px">Tandai semua</button>';
+  }
   if(tb)tb.innerHTML=rows.length?rows.map(function(x,i){
     var av=Math.max(0,x.earned-x.used),sisa=x.poin%TARGET,isi=sisa||(x.poin?TARGET:0),dots="";
     for(var d=0;d<TARGET;d++)dots+=d<isi?'<i class="on"></i>':'<i></i>';
-    return'<div class="lra-row"><div class="lra-no">'+(i+1)+'</div><div class="lra-info"><div class="lra-name">'+esc(x.nama)+'</div><div class="lra-meta">'+dots+'<span>'+x.poin+' poin</span>'+(av?'<span class="av">'+av+' voucher</span>':"")+(x.used?'<span>'+x.used+' terpakai</span>':"")+(x.saved===x.poin?"":'<span>⏳ belum terkirim</span>')+'</div></div>'+(punyaWa(x.nama)?'<button type="button" class="lra-wa" data-wa-k="'+esc(x.k)+'" aria-label="Ingatkan lewat WhatsApp" title="Ingatkan lewat WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg></button>':'<button type="button" class="lra-wa off" disabled aria-label="Nomor WhatsApp belum ada"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg></button><button type="button" class="lra-add" data-add-k="'+esc(x.k)+'" data-add-n="'+esc(x.nama)+'" aria-label="Tambah nomor WhatsApp" title="Tambah nomor WhatsApp">+</button>')+'</div>'
+    return'<div class="lra-row"><div class="lra-no">'+(i+1)+'</div><div class="lra-info"><div class="lra-name">'+esc(x.nama)+'</div><div class="lra-meta">'+dots+'<span>'+x.poin+' poin</span>'+(x.chat?'<span style="background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;font-weight:800">'+x.chat+'</span>':"")+(av?'<span class="av">'+av+' voucher</span>':"")+(x.used?'<span>'+x.used+' terpakai</span>':"")+(x.saved===x.poin?"":'<span>⏳ belum terkirim</span>')+'</div></div>'+(punyaWa(x.nama)?'<button type="button" class="lra-wa" data-wa-k="'+esc(x.k)+'" aria-label="Ingatkan lewat WhatsApp" title="Ingatkan lewat WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg></button>':'<button type="button" class="lra-wa off" disabled aria-label="Nomor WhatsApp belum ada"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm5.8 14.17c-.25.69-1.45 1.32-2 1.37-.51.05-.99.24-3.34-.7-2.83-1.12-4.62-4.02-4.76-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.25-.28.55-.35.74-.35l.53.01c.17.01.4-.06.62.48.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.19-.14.3-.28.46-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.88-1.08.19-.28.37-.23.62-.14.25.09 1.6.75 1.88.89.28.14.46.21.53.32.07.12.07.67-.18 1.36z"/></svg></button><button type="button" class="lra-add" data-add-k="'+esc(x.k)+'" data-add-n="'+esc(x.nama)+'" aria-label="Tambah nomor WhatsApp" title="Tambah nomor WhatsApp">+</button>')+'</div>'
   }).join(""):'<div class="empty">Belum ada tim berpoin'+(q?" untuk pencarian ini":"")+".</div>";
   var st=document.getElementById("lra-status");
   var BL=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -7626,6 +7645,7 @@ document.addEventListener("click",function(e){
   if(!d){toast("Nomor WhatsApp tim "+x.nama+" belum tersimpan di data booking/sparing/member.",true);return}
   if(d.indexOf("0")===0)d="62"+d.slice(1);else if(d.indexOf("8")===0)d="62"+d;
   window.open("https://wa.me/"+d+"?text="+encodeURIComponent(waMsg(x)),"_blank","noopener");
+  tandaiChat([{k:k,last:String((r.last&&r.last[k])||c.terakhirMain||"")}]);
 });
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#lra-sync");if(b){b.disabled=true;syncNow(false).then(function(){b.disabled=false})}});
 (function(){var pg=document.getElementById("page-loyalty-reward");if(!pg)return;new MutationObserver(function(){if(!pg.classList.contains("hidden")){setTimeout(function(){syncNow(true);render()},60)}}).observe(pg,{attributes:true,attributeFilter:["class"]})})();
@@ -9065,6 +9085,25 @@ window.kirimUlasanKePelanggan=function(waEnc,namaEnc){
 #page-ajak-main #aj-contoh{background:#dcf8c6;border-radius:4px 14px 14px 14px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 #page-ajak-main .aj-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #f1ede6;font-size:13px}
 </style>
+<style id="ajak-main-tampilan">
+#page-ajak-main .aj-box{border:0;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(19,90,93,.08)}
+#page-ajak-main .aj-box:first-child>label{background:#e6f3f1;color:#135a5d;border-radius:12px;padding:11px 13px;line-height:1.5;margin-bottom:14px}
+#page-ajak-main input{height:50px;border:1.5px solid transparent;border-radius:14px;background:#f6f3ec;padding:0 15px;margin-bottom:10px}
+#page-ajak-main textarea{background:#f6f3ec;border:1.5px solid transparent;border-radius:14px}
+#page-ajak-main input:focus,#page-ajak-main textarea:focus{outline:0;background:#fff;border-color:#135a5d;box-shadow:0 0 0 3px rgba(19,90,93,.14)}
+#page-ajak-main button{height:52px;border-radius:14px;font-size:15px;background:#135a5d}
+#page-ajak-main #aj-kirim{margin-top:4px;background:#15803d;box-shadow:0 6px 16px rgba(21,128,61,.25)}
+#page-ajak-main #aj-kirim:disabled{background:#e5e1da;box-shadow:none}
+#page-ajak-main button:active{transform:scale(.98)}
+#page-ajak-main #aj-info:empty{display:none}
+#page-ajak-main #aj-jml{display:block;font-size:16px}
+#page-ajak-main #aj-target{margin:12px 0;padding:12px 13px 20px;border-radius:14px;position:relative}
+#page-ajak-main #aj-target::before,#page-ajak-main #aj-target::after{content:"";position:absolute;left:13px;bottom:9px;height:5px;border-radius:5px}
+#page-ajak-main #aj-target::before{right:13px;background:rgba(0,0,0,.09)}
+#page-ajak-main #aj-target::after{width:calc((100% - 26px)*var(--p,0));background:currentColor}
+#page-ajak-main #aj-list{text-align:center;padding:4px 0}
+#page-ajak-main #aj-list .aj-row,#page-ajak-main #aj-list .aj-grup{text-align:left}
+</style>
 <script>
 (function(){
 var AWAL="Kenalin kak, kami dari tim admin Sandaga Minisoccer 1 😊 Kalau kakak dan teman-teman lagi cari tempat buat mabar bola, yuk mampir ke Sandaga 1. Nanti kami bantu cariin jadwal yang pas.\n\n📍 Jl. Singakarsa - Pandai Muka, Kec. Kandangan, Kab. Hulu Sungai Selatan, Kalimantan Selatan\n\nKalau mau booking bisa langsung lewat link ini ya kak\nhttps://sandagaminisoccer.github.io/customer\n\nMau tanya-tanya dulu juga boleh kok, balas aja chat ini ya kak.\nTerima kasih 🙏⚽";
@@ -9130,7 +9169,7 @@ function daftar(){
   semua.forEach(function(n){var g=grup(data[n]);jml[g]=(jml[g]||0)+1;urut[g]=Math.max(urut[g]||0,data[n].tgl)});
   var c=jml[ki]||0,st=$("aj-target");
   st.textContent=kini.admin+" · Shift "+kini.shift+": "+c+" dari "+TARGET+(c>=TARGET?" ✓ tercapai":"");
-  st.className=c>=TARGET?"ok":"";
+  st.className=c>=TARGET?"ok":"";st.style.setProperty("--p",Math.min(1,c/TARGET));
   semua.sort(function(a,b){var A=grup(data[a]),B=grup(data[b]);return urut[B]-urut[A]||A.localeCompare(B)||data[b].tgl-data[a].tgl}).forEach(function(n){
     var x=data[n],teks="0"+n.slice(2)+(x.nama?" · "+x.nama:""),g=grup(x);
     if(q&&(teks+" "+(x.admin||"")).toLowerCase().indexOf(q)<0)return;
