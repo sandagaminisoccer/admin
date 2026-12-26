@@ -7462,10 +7462,10 @@ function compute(pem,bk,spr){
       if(isMember(st)){row(n,false,"status Member");return}
       if(mem[key(n)]){row(n,false,"tim terdaftar sebagai member");return}
       if(!pi[0]){row(n,false,pi[1]);return}
-      var k=key(n),baru=0;
-      for(var i=0;i<jamList.length;i++){var sk=tgl.slice(0,10)+"|"+jamList[i]+"|"+k;if(!seen[sk]){seen[sk]=1;baru++}}
+      var k=key(n),baru=0,jamBaru=[];
+      for(var i=0;i<jamList.length;i++){var sk=tgl.slice(0,10)+"|"+jamList[i]+"|"+k;if(!seen[sk]){seen[sk]=1;baru++;jamBaru.push(jamList[i])}}
       if(!baru){row(n,false,"duplikat jadwal yang sama");return}
-      poin[k]=(poin[k]||0)+baru;if(!nama[k])nama[k]=clean(n);var lt=tgl.slice(0,10)+" "+(jam||"00:00");if(!last[k]||lt>last[k])last[k]=lt;row(n,true,(okWhy||"lunas non-member")+" · "+baru+" jam")
+      poin[k]=(poin[k]||0)+baru;if(!nama[k])nama[k]=clean(n);var lt=tgl.slice(0,10)+" "+(jam||"00:00");if(!last[k]||lt>last[k])last[k]=lt;row(n,true,(okWhy||"lunas non-member")+" · "+baru+" jam");log[log.length-1].jams=jamBaru
     }
     var n1=p.timNamaBersih||String(ket).replace(/^Pelunasan\s+/i,"").replace(/\s*\(.*$/,"");
     var jamList=jamMainTim(bk,tglAll,jam,key(baseTim(n1)),Math.max(1,Math.floor(Number(p.durasiMain)||1)));
@@ -7511,9 +7511,10 @@ function buildUpdates(r){
   Object.keys(all).forEach(function(k){
     var ex=c[k]||{},np=r.poin[k]||0,nu=r.used[k]||0;
     if(!ex.nama&&!np&&!nu)return;
-    if(Number(ex.poin||0)!==np||Number(ex.voucherTerpakai||0)!==nu||!ex.nama||String(ex.terakhirMain||"")!==(r.last[k]||"")){
+    if(Number(ex.poinV2)!==np||Number(ex.voucherTerpakai||0)!==nu||!ex.nama||String(ex.terakhirMain||"")!==(r.last[k]||"")){
       up["loyaltyReward/"+k+"/nama"]=ex.nama||r.nama[k]||k;
       up["loyaltyReward/"+k+"/poin"]=np;
+      up["loyaltyReward/"+k+"/poinV2"]=np; /* dibaca manajer & customer; versi admin lama tidak bisa menimpanya */
       up["loyaltyReward/"+k+"/voucherTerpakai"]=nu;
       up["loyaltyReward/"+k+"/terakhirMain"]=r.last[k]||"";
       up["loyaltyReward/"+k+"/periodeMulai"]=cutoffStr();
@@ -7605,7 +7606,7 @@ function render(){
   var rows=Object.keys(keys).map(function(k){
     var c=(cache||{})[k]||{};var poinHit=r.poin[k]||0;
     var used=r.used[k]||0;
-    return{k:k,nama:c.nama||r.nama[k]||k,poin:poinHit,saved:Number(c.poin||0),used:used,earned:Math.floor(poinHit/TARGET),last:String(r.last[k]||c.terakhirMain||""),upd:Number(c.updatedAt||0)}
+    return{k:k,nama:c.nama||r.nama[k]||k,poin:poinHit,saved:Number((c.poinV2!=null?c.poinV2:c.poin)||0),used:used,earned:Math.floor(poinHit/TARGET),last:String(r.last[k]||c.terakhirMain||""),upd:Number(c.updatedAt||0)}
   }).filter(function(x){return!isVs(x.nama)&&!isVs(x.k)&&!bebas(x.k)}).filter(function(x){return!q||x.k.indexOf(q)>=0}).sort(function(a,b){return b.poin-a.poin||(a.last===b.last?0:(b.last>a.last?1:-1))||b.upd-a.upd||a.nama.localeCompare(b.nama,"id")});
   if(!q)rows=rows.filter(function(x){return x.poin>0||x.used>0});
   rows.forEach(function(x){x.chat=x.poin>0?statusChat(x.k,x.last):""});
@@ -7666,9 +7667,17 @@ document.addEventListener("click",function(e){
   var x={k:k,nama:c.nama||(r.nama&&r.nama[k])||k,poin:poin,used:used,earned:Math.floor(poin/TARGET)};
   try{
     var BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],HRI=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
-    x.tgls=(r.log||[]).filter(function(l){return l.ok&&l.k===k}).sort(function(a,b){var A=String(a.tgl).slice(0,10)+(a.jam||""),B=String(b.tgl).slice(0,10)+(b.jam||"");return A<B?-1:A>B?1:0}).map(function(l){
-      var p=String(l.tgl).slice(0,10).split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
-      return HRI[d.getDay()]+", "+(+p[2])+" "+BLN[+p[1]-1]+" "+p[0]+(l.jam?" • "+l.jam.replace(":","."):"");
+    var daftar=[];
+    (r.log||[]).filter(function(l){return l.ok&&l.k===k}).forEach(function(l){
+      var t=String(l.tgl).slice(0,10),menit=l.jam?l.jam.slice(3):"00";
+      (l.jams&&l.jams.length?l.jams:[l.jam]).forEach(function(j){
+        var h=parseInt(j,10),teks=isNaN(h)?"":("0"+h).slice(-2)+"."+menit;
+        daftar.push({t:t,j:teks});
+      });
+    });
+    x.tgls=daftar.sort(function(a,b){var A=a.t+a.j,B=b.t+b.j;return A<B?-1:A>B?1:0}).map(function(v){
+      var p=v.t.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
+      return HRI[d.getDay()]+", "+(+p[2])+" "+BLN[+p[1]-1]+" "+p[0]+(v.j?" • "+v.j:"");
     });
   }catch(err){x.tgls=[]}
   var no="";try{if(typeof window.lookupTeamWa==="function")no=String(window.lookupTeamWa(x.nama)||"")}catch(err){}
