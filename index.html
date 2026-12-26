@@ -7620,7 +7620,7 @@ function render(){
     if(!bar){bar=document.createElement("div");bar.id="lra-chatbar";bar.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:800";tb.parentNode.insertBefore(bar,tb)}
     perlu=q?[]:rows.filter(function(x){return x.chat});
     bar.style.display=perlu.length?"flex":"none";
-    bar.innerHTML='<span>'+perlu.length+' tim perlu di-chat</span><button type="button" id="lra-tandai" style="border:0;border-radius:10px;padding:8px 10px;background:#92400e;color:#fff;font-weight:800;font-size:12px">Tandai semua</button>';
+    bar.innerHTML='<span>'+perlu.length+' tim perlu di-chat</span>';
   }
   if(tb)tb.innerHTML=rows.length?rows.map(function(x,i){
     var av=Math.max(0,x.earned-x.used),sisa=x.poin%TARGET,isi=sisa||(x.poin?TARGET:0),dots="";
