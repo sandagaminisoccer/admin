@@ -9236,10 +9236,10 @@ function muat(){
 }
 /* ===== Menu Tim Lama: tim > 30 hari tidak main, kirim promo lewat WA ===== */
 var tp=document.createElement("div");tp.id="page-tim-lama";tp.className="hidden";
-tp.innerHTML='<style>#page-tim-lama{width:100%;max-width:640px;margin:0 auto;padding:0 2px 24px;color:#0f292a}#page-tim-lama textarea,#page-tim-lama input{width:100%;box-sizing:border-box;border:1.5px solid #e1d9cb;border-radius:14px;padding:12px;font-size:16px;background:#fff;color:#0f292a;margin-bottom:10px}#page-tim-lama textarea{min-height:150px;font-size:14px;line-height:1.5}#page-tim-lama summary{font-weight:800;cursor:pointer;margin-bottom:10px}#page-tim-lama .tl-info{font-size:13px;color:#64898b;margin:4px 0 10px}#page-tim-lama .tl-row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}#page-tim-lama .tl-row div{flex:1;min-width:0;overflow-wrap:anywhere}#page-tim-lama .tl-row b{display:block;font-size:14px}#page-tim-lama .tl-row small{font-size:12px;color:#64898b}#page-tim-lama .tl-row button{border:0;border-radius:12px;background:#15803d;color:#fff;font-weight:800;padding:11px 14px}#page-tim-lama .tl-row button:disabled{background:#e5e1da;color:#77726a}</style><details><summary>Ubah isi pesan</summary><textarea id="tl-pesan"></textarea><p class="tl-info">{nama} diganti nama tim, {batas} diganti tanggal 14 hari ke depan.</p></details><p class="tl-info" id="tl-info"></p><div id="tl-list"></div>';
+tp.innerHTML='<style>#page-tim-lama{width:100%;max-width:640px;margin:0 auto;padding:0 2px 24px;color:#0f292a}#page-tim-lama textarea,#page-tim-lama input{width:100%;box-sizing:border-box;border:1.5px solid #e1d9cb;border-radius:14px;padding:12px;font-size:16px;background:#fff;color:#0f292a;margin-bottom:10px}#page-tim-lama textarea{min-height:150px;font-size:14px;line-height:1.5}#page-tim-lama summary{font-weight:800;cursor:pointer;margin-bottom:10px}#page-tim-lama .tl-info{font-size:13px;color:#64898b;margin:4px 0 10px}#page-tim-lama .tl-row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}#page-tim-lama .tl-row div{flex:1;min-width:0;overflow-wrap:anywhere}#page-tim-lama .tl-row b{display:block;font-size:14px}#page-tim-lama .tl-row small{font-size:12px;color:#64898b}#page-tim-lama .tl-row button{border:0;border-radius:12px;background:#15803d;color:#fff;font-weight:800;padding:11px 14px}#page-tim-lama .tl-row button:disabled{background:#e5e1da;color:#77726a}</style><p class="tl-info" id="tl-info"></p><div id="tl-list"></div>';
 pg.insertAdjacentElement("afterend",tp);
-var anggota=null,TL_AWAL="Halo tim {nama} 👋\n\nKami admin Sandaga Minisoccer 1. Sudah lama tim kakak tidak main, ada promo *Comeback 2027* khusus untuk kakak:\n\n• Potongan *Rp50.000* untuk 1 kali booking\n• Booking dan main paling lambat *{batas}*\n• Booking pakai nomor WA ini\n• Tidak bisa digabung dengan promo lain\n\nBalas chat ini untuk cek jam kosong ya kak 🙏";
-try{$("tl-pesan").value=localStorage.getItem("tlPesan2")||TL_AWAL}catch(e){$("tl-pesan").value=TL_AWAL}
+var anggota=null,TL_AWAL="Halo tim {nama} 👋\n\nKami admin Sandaga Minisoccer 1. Sudah lama tim kakak tidak main, ada promo *Comeback 2027* khusus untuk kakak:\n\n• Potongan *Rp50.000* untuk 1 kali booking\n• Booking dan main paling lambat *{batas}*\n• Booking pakai nomor WA ini\n• Tidak bisa digabung dengan promo lain\n\nBooking langsung lewat link ini ya kak:\nhttps://sandagaminisoccer.github.io/customer/\n\nAtau balas chat ini untuk cek jam kosong 🙏";
+var tlPesan=TL_AWAL;
 function tlData(){
   var hariIni=kunci(new Date()),T={},M={};
   function ada(a,t,wa){var k=kn(a);if(!k||k==="off"||k==="__manual__")return;var x=T[k]||(T[k]={nama:String(a).trim(),akhir:"",wa:""});t=String(t||"").slice(0,10);if(t>x.akhir)x.akhir=t;if(norm(wa))x.wa=norm(wa)}
@@ -9276,15 +9276,15 @@ function tlRender(){
   sudah.forEach(function(n){var x=data[n];baris(x.nama||n,"Berlaku sampai "+tgl((x.batas||kunci(new Date(x.tgl+14*864e5)))+"T12:00:00"),"✓ Dikirim")});
   sisa.forEach(function(g){baris(g.nama,"Terakhir main "+tgl(g.akhir+"T12:00:00")+", "+g.hari+" hari lalu","Kirim WA",function(){
     var h=new Date();h.setDate(h.getDate()+14);var batas=kunci(h);
-    var pesan=$("tl-pesan").value.split("{nama}").join(g.nama).split("{batas}").join(tgl(batas+"T12:00:00"));
+    var jam=new Date().getHours(),salam="Selamat "+(jam>=4&&jam<11?"pagi":jam>=11&&jam<15?"siang":jam>=15&&jam<18?"sore":"malam");
+    var pesan=tlPesan.replace(/^\s*halo\b/i,salam).split("{salam}").join(salam).split("{nama}").join(g.nama).split("{batas}").join(tgl(batas+"T12:00:00"));
     window.open("https://wa.me/"+g.wa+"?text="+encodeURIComponent(pesan),"_blank","noopener");
     fb.update(fb.ref(fb.db,"ajakMain/"+g.wa),Object.assign({nama:g.nama,tgl:Date.now(),jenis:"lama",batas:batas},sekarang())).catch(function(){$("tl-info").textContent="Riwayat gagal disimpan. Cek internet."});
   })});
 }
 setInterval(tlRender,60000);
-$("tl-pesan").addEventListener("input",function(){try{localStorage.setItem("tlPesan2",this.value)}catch(e){}});
 var tlMuat=false;
-function tlAnggota(){if(!fb){setTimeout(tlAnggota,500);return}if(tlMuat)return;tlMuat=true;fb.onValue(fb.ref(fb.db,"member"),function(s){anggota=s.val()||{};tlRender()},function(){tlMuat=false;$("tl-info").textContent="Data member tidak bisa dibaca."})}
+function tlAnggota(){if(!fb){setTimeout(tlAnggota,500);return}if(tlMuat)return;tlMuat=true;fb.onValue(fb.ref(fb.db,"ajakMainPesanLama"),function(s){tlPesan=s.val()||TL_AWAL},function(){});fb.onValue(fb.ref(fb.db,"member"),function(s){anggota=s.val()||{};tlRender()},function(){tlMuat=false;$("tl-info").textContent="Data member tidak bisa dibaca."})}
 window.openTimLama=function(){(window.quickMoreOpen||window.showPage)("tim-lama");muat();tlAnggota();tlRender()};
 window.openAjakMain=function(){if(dimuat){contoh();daftar()}(window.quickMoreOpen||window.showPage)("ajak-main");muat()};
 $("aj-cari").addEventListener("input",daftar);
