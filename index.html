@@ -9556,9 +9556,90 @@ function popupTugas(id,judul,halaman){
   p.el.onclick=function(e){if(e.target===p.el)tutup()};
   return function(){halaman.classList.remove("hidden");p.buka()};
 }
+/* ===== Saran otomatis: 5 nomor tim baru dari database Kontak Tim (Manajer + Minisoccer 2) ===== */
+var MS2="https://foto-mahasiswa-default-rtdb.firebaseio.com/",srBox=document.createElement("div"),srMS2=null,srMan=null,srWaktu=0,srSibuk=false,srGagal=false,srKunci="";
+srBox.id="aj-saran";
+srBox.innerHTML='<style>html body #page-ajak-main #aj-saran{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 18px rgba(19,90,93,.08)}html body #page-ajak-main #aj-saran .sr-judul{display:block;font-size:14px;font-weight:800;color:#0f292a}html body #page-ajak-main #aj-saran .sr-ket{font-size:12px;color:#64898b;padding:4px 0}html body #page-ajak-main #aj-saran .sr-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1ede6}html body #page-ajak-main #aj-saran .sr-row div{flex:1;min-width:0;overflow-wrap:anywhere}html body #page-ajak-main #aj-saran .sr-row b{display:block;font-size:14px;color:#0f292a}html body #page-ajak-main #aj-saran .sr-row small{display:block;margin:0;font-size:12px;color:#64898b}html body #page-ajak-main #aj-saran button{width:auto!important;height:40px!important;margin:0!important;padding:0 18px!important;border:0;border-radius:12px;background:#135a5d!important;color:#fff;font-size:14px;font-weight:800}#page-ajak-main #aj-saran .sr-bayang i{display:block;height:12px;width:55%;margin:5px 0;border-radius:8px;background:#ece8df;animation:sr-kedip 1s ease-in-out infinite alternate}#page-ajak-main #aj-saran .sr-bayang>i{width:76px;height:40px;border-radius:12px}@keyframes sr-kedip{to{opacity:.4}}</style><b class="sr-judul">Saran nomor tim baru</b><div class="sr-isi"></div>';
+$("aj-target").insertAdjacentElement("afterend",srBox);
+/* isi manual tidak dipakai: kolomnya hanya disembunyikan, pengecekan & pengiriman tetap lewat sana */
+$("aj-no").closest(".aj-box").style.setProperty("display","none","important");
+srBox.appendChild($("aj-info"));
+function srDaftar(o,out){if(o&&typeof o==="object"){if(typeof o.nama==="string")out.push(o);else Object.values(o).forEach(function(v){srDaftar(v,out)})}return out}
+function srWa(o){return o.wa||o.noHp||o.whatsapp||""}
+function srNama(v){v=String(v||"").replace(/\s*\(Booking\)\s*$/i,"").split(/\s*\/\s*|\s+vs\.?\s+/i)[0].trim();return/^(off|lainnya|umum|__manual__|tanpa nama)?$/i.test(v)?"":v}
+try{var srSimpan=JSON.parse(localStorage.getItem("aj-saran-v1"));if(srSimpan){srMS2=srSimpan.ms2;srMan=srSimpan.man}}catch(e){}
+function srMuat(){
+  if(srSibuk||(!srGagal&&srMS2&&srMan&&Date.now()-srWaktu<6e5))return;
+  var f=window.__loyaltyFb;if(!f){setTimeout(srMuat,1000);return}
+  srSibuk=true;srGagal=false;srKunci="";
+  var ms2=Promise.all(["booking","teamProfiles","member","memberTanpaJadwal","sparring"].map(function(k){return fetch(MS2+k+".json").then(function(r){if(!r.ok)throw new Error(k+" "+r.status);return r.json()}).then(function(v){return v||{}})})).then(function(a){
+    var out=[];
+    Object.values(a[0]).filter(Boolean).sort(function(p,q){return String(q.tgl).localeCompare(String(p.tgl))}).forEach(function(b){out.push([b.nama,srWa(b)])});
+    Object.values(a[1]).forEach(function(p){if(p)out.push([p.nama||p.normalizedNama,srWa(p)])});
+    srDaftar(a[2],[]).concat(srDaftar(a[3],[])).forEach(function(m){out.push([m.nama,srWa(m)])});
+    Object.values(a[4]).forEach(function(x){if(x){out.push([x.timA,srWa(x)]);out.push([x.timB,x.waB||x.waTimB||x.noHpB||""])}});
+    srMS2=out;
+  });
+  var man=new Promise(function(ok,no){f.onValue(f.ref(f.db,"kontakManajer"),function(s){srMan=Object.values(s.val()||{}).filter(Boolean).map(function(x){return[x.nama,x.wa]});ok()},no,{onlyOnce:true})});
+  Promise.allSettled([ms2,man]).then(function(h){srSibuk=false;srWaktu=Date.now();srGagal=h.some(function(x){return x.status==="rejected"});srKunci="";try{localStorage.setItem("aj-saran-v1",JSON.stringify({ms2:srMS2,man:srMan}))}catch(e){}h.forEach(function(x){if(x.reason)console.warn("Saran nomor:",x.reason)});srRender()});
+}
+function srPilih(jumlah){
+  /* nomor & nama yang sudah tercatat di Minisoccer 1 */
+  var noAda={},namaAda={};
+  function wa(v){var n=norm(v);if(n)noAda[n]=1}
+  function nm(v){String(v||"").split(/\s*\/\s*|\s+vs\.?\s+/i).forEach(function(s){var k=kn(s);if(k)namaAda[k]=1})}
+  function batal(x){return !x||x.batal||x.cancel||x.dibatalkan}
+  Object.values(riw.booking).forEach(function(b){if(!batal(b)){nm(b.nama);wa(b.wa||b.noHp)}});
+  Object.values(riw.pemasukan).forEach(function(x){if(!batal(x)&&/pelunasan/i.test(x.ket||"")){nm(x.timNamaBersih||String(x.ket).replace(/^Pelunasan\s+/i,""));nm(x.timNama2)}});
+  Object.values(riw.sparring).forEach(function(x){if(!batal(x)&&String(x.status||"").toLowerCase()==="matched"){nm(x.timA);nm(x.timB)}});
+  Object.keys(tim).forEach(wa);
+  Object.values(anggota).forEach(function(m){if(m){wa(m.wa);nm(m.nama)}});
+  var G={},urut=[];
+  (srMan||[]).concat(srMS2||[]).forEach(function(p){
+    var n=norm(p[1]);if(!n)return;
+    var g=G[n];if(!g){g=G[n]={wa:n,nama:"",ada:false};urut.push(g)}
+    var nama=srNama(p[0]);if(nama){if(!g.nama)g.nama=nama;if(namaAda[kn(nama)])g.ada=true}
+  });
+  urut.sort(function(a,b){return !a.nama-!b.nama});
+  var hasil=[];
+  for(var i=0;i<urut.length&&hasil.length<jumlah;i++){
+    var g=urut[i];
+    /* sudah pernah dikirimi tidak disarankan lagi */
+    if(g.ada||noAda[g.wa]||data[g.wa]||periksaBaru(g.wa).st!=="baru")continue;
+    hasil.push(g);
+  }
+  return hasil;
+}
+function srRender(){
+  if(pg.classList.contains("hidden"))return;
+  var isi=srBox.querySelector(".sr-isi");
+  function ket(t){var d=document.createElement("div");d.className="sr-ket";d.textContent=t;isi.appendChild(d)}
+  var belum=!(siap&&jagaSiap&&siapCek())||(!srMS2&&!srMan&&!srGagal);
+  var S=sekarang(),sudah=Object.values(data).filter(function(x){return !x.jenis&&x.shiftTgl===S.shiftTgl&&x.shift===S.shift&&x.admin===S.admin}).length;
+  var k=belum?"muat":[S.shiftTgl,S.shift,S.admin,sudah,Object.keys(data).length,srWaktu,Object.keys(riw.booking).length,Object.keys(riw.pemasukan).length,Object.keys(riw.sparring).length,Object.keys(tim).length,Object.keys(anggota||{}).length].join("|");
+  if(k===srKunci)return;srKunci=k;isi.textContent="";
+  if(belum){ket("Mencari nomor yang memenuhi syarat...");for(var i=0;i<5;i++){var w=document.createElement("div");w.className="sr-row sr-bayang";w.innerHTML="<div><i></i><i></i></div><i></i>";isi.appendChild(w)}return}
+  if(srGagal){ket("Sebagian database kontak gagal dimuat.");var u=document.createElement("button");u.type="button";u.textContent="Coba lagi";u.onclick=function(){srMuat();srRender()};isi.appendChild(u)}
+  var sisa=Math.max(0,TARGET-sudah);
+  if(!sisa){ket("✓ Target "+TARGET+" ajakan shift ini sudah selesai.");return}
+  var list=srPilih(sisa);
+  if(!list.length){ket("Tidak ada nomor baru yang memenuhi syarat.");return}
+  if(list.length<sisa)ket("Hanya ada "+list.length+" nomor yang memenuhi syarat.");
+  list.forEach(function(g){
+    var r=document.createElement("div"),a=document.createElement("div"),b=document.createElement("b"),s=document.createElement("small"),t=document.createElement("button");
+    r.className="sr-row";b.textContent=g.nama?g.nama.toUpperCase():"Calon pelanggan";s.textContent="0"+g.wa.slice(2);a.append(b,s);
+    t.type="button";t.textContent="Kirim";
+    t.onclick=function(){$("aj-nama").value=g.nama.toUpperCase();otomatis=false;$("aj-no").value="0"+g.wa.slice(2);cekNomor();$("aj-kirim").click();srRender()};
+    r.append(a,t);isi.appendChild(r);
+  });
+}
+setInterval(function(){try{srRender()}catch(e){console.error(e)}},1000);
+/* siapkan data sejak aplikasi dibuka supaya saran langsung tampil */
+setTimeout(function(){muat();tlAnggota();srMuat()},1500);
+
 var bukaAjak=popupTugas("aj-pop","Ajak main tim baru",pg),bukaLama=popupTugas("tl-pop","Promo tim lama",tp);
 window.openTimLama=function(){bukaLama();muat();tlAnggota();tlRender()};
-window.openAjakMain=function(){bukaAjak();if(dimuat){contoh();daftar();cekNomor()}muat();tlAnggota()};
+window.openAjakMain=function(){bukaAjak();if(dimuat){contoh();daftar();cekNomor()}muat();tlAnggota();srMuat();srRender()};
 $("aj-cari").addEventListener("input",daftar);
 $("aj-pesan").addEventListener("input",function(){contoh();$("aj-simpan").textContent="Simpan pesan"});
 $("aj-nama").addEventListener("input",contoh);
@@ -10273,6 +10354,7 @@ html body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8
   });
 })();
 </script>
+<style id="tim-lama-seragam-v1">html body:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18):not(#z19):not(#z20):not(#z21):not(#z22):not(#z23):not(#z24):not(#z25):not(#z26):not(#z27):not(#z28):not(#z29):not(#z30):not(#z31):not(#z32):not(#z33):not(#z34):not(#z35):not(#z36):not(#z37):not(#z38):not(#z39) #page-tim-lama #tl-list{display:block!important;background:#fff!important;border-radius:16px!important;padding:14px!important;margin:0 0 12px!important;box-shadow:0 4px 18px rgba(19,90,93,.08)!important}html body:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18):not(#z19):not(#z20):not(#z21):not(#z22):not(#z23):not(#z24):not(#z25):not(#z26):not(#z27):not(#z28):not(#z29):not(#z30):not(#z31):not(#z32):not(#z33):not(#z34):not(#z35):not(#z36):not(#z37):not(#z38):not(#z39) #page-tim-lama #tl-list:empty{display:none!important}html body:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18):not(#z19):not(#z20):not(#z21):not(#z22):not(#z23):not(#z24):not(#z25):not(#z26):not(#z27):not(#z28):not(#z29):not(#z30):not(#z31):not(#z32):not(#z33):not(#z34):not(#z35):not(#z36):not(#z37):not(#z38):not(#z39) #page-tim-lama #tl-list::before{content:"Saran tim lama";display:block;font-size:14px;font-weight:800;color:#0f292a;padding:4px 0}html body:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18):not(#z19):not(#z20):not(#z21):not(#z22):not(#z23):not(#z24):not(#z25):not(#z26):not(#z27):not(#z28):not(#z29):not(#z30):not(#z31):not(#z32):not(#z33):not(#z34):not(#z35):not(#z36):not(#z37):not(#z38):not(#z39) #page-tim-lama #tl-list .tl-row{display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;padding:10px 0!important;background:transparent!important;border:0!important;border-top:1px solid #f1ede6!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}html body:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18):not(#z19):not(#z20):not(#z21):not(#z22):not(#z23):not(#z24):not(#z25):not(#z26):not(#z27):not(#z28):not(#z29):not(#z30):not(#z31):not(#z32):not(#z33):not(#z34):not(#z35):not(#z36):not(#z37):not(#z38):not(#z39) #page-tim-lama #tl-list .tl-row b{font-size:14px!important;line-height:1.35!important}html body:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18):not(#z19):not(#z20):not(#z21):not(#z22):not(#z23):not(#z24):not(#z25):not(#z26):not(#z27):not(#z28):not(#z29):not(#z30):not(#z31):not(#z32):not(#z33):not(#z34):not(#z35):not(#z36):not(#z37):not(#z38):not(#z39) #page-tim-lama #tl-list .tl-row small{display:block!important;margin:0!important;font-size:12px!important}html body:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18):not(#z19):not(#z20):not(#z21):not(#z22):not(#z23):not(#z24):not(#z25):not(#z26):not(#z27):not(#z28):not(#z29):not(#z30):not(#z31):not(#z32):not(#z33):not(#z34):not(#z35):not(#z36):not(#z37):not(#z38):not(#z39) #page-tim-lama #tl-list .tl-row button{min-height:0!important;height:40px!important;margin:0!important;padding:0 18px!important;font-size:14px!important;border-radius:12px!important}</style>
 </body>
 
 
