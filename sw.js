@@ -2,10 +2,10 @@
    Tujuan: aplikasi cepat dibuka & tetap hidup saat sinyal lemah/offline.
    Data Firebase TIDAK disentuh di sini (itu ditangani IndexedDB + Firebase di dalam aplikasi).
    >>> Setiap kali upload versi baru index.html ke GitHub, naikkan angka VERSION di bawah. <<< */
-const VERSION = 'v180';
+const VERSION = 'v185';
 const SHELL = 'miniso1-shell-' + VERSION;
 const LIBS = 'miniso1-libs-' + VERSION;
-const SHELL_FILES = ['./', 'index.html', 'tailwind.css', 'manifest.json', 'ikon.png', 'ulasan.jpg'];
+const SHELL_FILES = ['./', 'index.html', 'tailwind.css', 'manifest.json', 'ikon.png', 'logo.png', 'ulasan.jpg'];
 
 const LIB_HOSTS = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
