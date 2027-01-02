@@ -1905,10 +1905,10 @@ html body #ptb .ptb-aksi .ptb-nanti{min-height:44px;margin-top:4px;background:tr
 @keyframes ptb-naik{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes ptb-putar{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){html body #ptb,html body #ptb *{animation:none!important}}
-html body:has(#ptb:not([hidden])) #app-initial-loading-overlay{display:none!important} /* loading cukup di dalam pop-up */
+html body #app-initial-loading-overlay{display:none!important} /* pop-up putih "Memuat data" tidak ditampilkan: sudah ada loading di halaman */
 html body #ptb .ptb-aksi .ptb-kerja:disabled{opacity:.45;box-shadow:none}
 </style>
-<div id="ptb" role="dialog" aria-modal="true" aria-label="Tugas admin" data-k="memuat">
+<div id="ptb" hidden role="dialog" aria-modal="true" aria-label="Tugas admin" data-k="memuat">
   <div class="ptb-kartu">
     <div class="ptb-kepala"><span class="ptb-lambang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><h3>Tugas admin</h3><p>Memeriksa tugas…</p><span class="ptb-shift"></span></div>
     <div class="ptb-isi"><div class="ptb-muat"></div></div>
@@ -10341,7 +10341,8 @@ html body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8
     if(document.hidden||(!perlu&&!terbuka))return;
     var daftar=belum(); /* sekaligus mulai memuat data, tanpa perlu membuka menu Lainnya */
     if(terbuka)aktifkan();
-    if(!daftar)return; /* data belum datang: pop-up tetap menampilkan loading */
+    if(!daftar)return; /* data belum datang: belum ada pop-up sama sekali */
+    if(!terbuka&&document.querySelector(".tg-pop:not([hidden])"))return; /* jangan menimpa tugas yang sedang dibuka */
     perlu=false;ingat(!daftar.length);
     if(daftar.length)gambar(daftar);else box.hidden=true;
   }
