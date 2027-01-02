@@ -9340,7 +9340,15 @@ var usPop=popupRiwayat("us-pop"),usList=usPop.el.querySelector(".tg-list"),promo
 usPop.el.querySelector(".ajr-atas b").textContent="Upload story";
 function pantauPromo(){
   var f=window.__loyaltyFb;if(promoDipantau||!f)return;promoDipantau=true;
-  f.onValue(f.ref(f.db,"settings/promoMeta"),function(s){var v=s.val()||{};promo=Object.keys(v).filter(function(k){return v[k]&&v[k].thumb}).sort(function(a,b){return(v[b].createdAt||0)-(v[a].createdAt||0)});if(!usPop.el.hidden)siapkanPromo()},function(){promoDipantau=false});
+  /* poster customer (promoMeta) + poster khusus story dari manajer (storyMeta) */
+  var isi={};
+  ["promo","story"].forEach(function(j){
+    f.onValue(f.ref(f.db,"settings/"+j+"Meta"),function(s){
+      isi[j]=s.val()||{};if(!isi.promo||!isi.story)return;
+      var semua=[];["promo","story"].forEach(function(n){Object.keys(isi[n]).forEach(function(k){var v=isi[n][k];if(v&&v.thumb)semua.push({p:n+"Full/"+k,t:v.createdAt||0})})});
+      promo=semua.sort(function(a,b){return b.t-a.t}).map(function(x){return x.p});if(!usPop.el.hidden)siapkanPromo();
+    },function(){if(j==="story"){isi.story={};if(isi.promo){promo=Object.keys(isi.promo).filter(function(k){return isi.promo[k]&&isi.promo[k].thumb}).map(function(k){return"promoFull/"+k});if(!usPop.el.hidden)siapkanPromo()}}else promoDipantau=false});
+  });
 }
 var usJadwal=[],usJadwalGagal=false,usPutaran=0,usUrl=[];
 var usPj=0,usPn=0,usPersen=0,usTimer=0,usBox=null;
@@ -9375,7 +9383,7 @@ function siapkanJadwal(){
 function siapkanPromo(){
   var f=window.__loyaltyFb,id=(promo||[]).join();if(id===usId&&!usGagal){gambarUs();return}
   usId=id;usFile=[];usGagal=false;usPn=0;gambarUs();if(!id)return;
-  Promise.all(promo.map(function(k,i){return new Promise(function(ok,no){f.onValue(f.ref(f.db,"settings/promoFull/"+k),function(s){var v=s.val();v?ok(v):no(new Error("kosong"))},no,{onlyOnce:true})})
+  Promise.all(promo.map(function(k,i){return new Promise(function(ok,no){f.onValue(f.ref(f.db,"settings/"+k),function(s){var v=s.val();v?ok(v):no(new Error("kosong"))},no,{onlyOnce:true})})
     .then(function(u){return fetch(u)}).then(function(r){return r.blob()}).then(function(b){if(id===usId)usPn++;return new File([b],"promo-"+(i+1)+".jpg",{type:"image/jpeg"})})}))
   .then(function(a){if(id===usId){usFile=a;gambarUs()}}).catch(function(e){console.warn(e);if(id===usId){usGagal=true;gambarUs()}});
 }
