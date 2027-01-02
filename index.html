@@ -1875,6 +1875,55 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 <body class="min-h-screen p-2 sm:p-4 pt-4 sm:pt-6 flex flex-col items-center text-slate-900 font-medium">
 
 
+<style id="popup-tugas-buka-v1">
+html body #ptb{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,36,38,.45)!important;-webkit-backdrop-filter:blur(14px) saturate(120%)!important;backdrop-filter:blur(14px) saturate(120%)!important;animation:ptb-pudar .2s ease-out}
+html body #ptb[hidden]{display:none}
+html body #ptb .ptb-kartu{width:100%;max-width:370px;max-height:90vh;max-height:90dvh;overflow:auto;background:#fffaf0;border-radius:28px;box-shadow:0 30px 60px -12px rgba(3,22,23,.55);animation:ptb-naik .3s cubic-bezier(.2,1.2,.4,1)}
+html body #ptb .ptb-kepala{padding:24px 20px 20px;text-align:center;background:linear-gradient(145deg,#2a8a8f,#135a5d 55%,#0d3f42)}
+html body #ptb .ptb-lambang{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 12px;border-radius:20px;background:#ffc94d;color:#0f4c50;box-shadow:0 0 0 8px rgba(255,201,77,.18)}
+html body #ptb .ptb-lambang svg{width:32px;height:32px}
+html body #ptb h3{margin:0;font-size:21px;font-weight:900;line-height:1.25;color:#fff!important}
+html body #ptb p{margin:6px 0 0;font-size:13px;font-weight:600;color:#cfe8e8!important}
+html body #ptb .ptb-shift{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.14);font-size:12px;font-weight:800;color:#ffe3a1}
+html body #ptb .ptb-isi{padding:14px 14px 10px}
+html body #ptb .ptb-tugas{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;margin:0 0 10px;padding:12px;border:1px solid #efe8da;border-radius:18px;background:#fff;text-align:left;box-shadow:0 4px 12px -6px rgba(15,41,42,.18)}
+html body #ptb .ptb-tugas:active{transform:scale(.98)}
+html body #ptb .ptb-ikon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e5f1f0;color:#135a5d}
+html body #ptb .ptb-ikon svg{width:23px;height:23px}
+html body #ptb .ptb-teks{flex:1;min-width:0;display:block}
+html body #ptb .ptb-teks b{display:block;font-size:15px;font-weight:800;line-height:1.3;color:#0f292a}
+html body #ptb .ptb-teks small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:#6b8586}
+html body #ptb .ptb-garis{display:block;height:6px;margin-top:7px;border-radius:99px;background:#eee8dc;overflow:hidden}
+html body #ptb .ptb-garis i{display:block;height:100%;border-radius:99px;background:#f2b824}
+html body #ptb .ptb-panah{flex:none;font-size:24px;line-height:1;color:#a9bcbd}
+html body #ptb .ptb-muat{width:34px;height:34px;margin:10px auto 18px;border:4px solid #e5f1f0;border-top-color:#135a5d;border-radius:50%;animation:ptb-putar .8s linear infinite}
+html body #ptb .ptb-aksi{padding:0 14px 12px}
+html body #ptb .ptb-aksi button{display:block;width:100%;border:0;font-weight:800}
+html body #ptb .ptb-aksi .ptb-kerja{min-height:52px;border-radius:16px;background:#135a5d;color:#fff;font-size:16px;box-shadow:0 10px 20px -8px rgba(19,90,93,.7)}
+html body #ptb .ptb-aksi .ptb-nanti{min-height:44px;margin-top:4px;background:transparent;color:#6b8586;font-size:14px}
+@keyframes ptb-pudar{from{opacity:0}to{opacity:1}}
+@keyframes ptb-naik{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ptb-putar{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html body #ptb,html body #ptb *{animation:none!important}}
+html body:has(#ptb:not([hidden])) #app-initial-loading-overlay{display:none!important} /* loading cukup di dalam pop-up */
+html body #ptb .ptb-aksi .ptb-kerja:disabled{opacity:.45;box-shadow:none}
+</style>
+<div id="ptb" role="dialog" aria-modal="true" aria-label="Tugas admin" data-k="memuat">
+  <div class="ptb-kartu">
+    <div class="ptb-kepala"><span class="ptb-lambang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><h3>Tugas admin</h3><p>Memeriksa tugas…</p><span class="ptb-shift"></span></div>
+    <div class="ptb-isi"><div class="ptb-muat"></div></div>
+    <div class="ptb-aksi"><button type="button" class="ptb-kerja" disabled>Kerjakan sekarang</button><button type="button" class="ptb-nanti" onclick="window.__ptbNanti=true;document.getElementById('ptb').hidden=true">Nanti saja</button></div>
+  </div>
+</div>
+<script id="popup-tugas-awal">
+(function(){
+  var d=new Date(),h=d.getHours(),shift=h>=7&&h<=15?"pagi":"malam";if(h<7)d.setDate(d.getDate()-1);
+  var k=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+shift,box=document.getElementById("ptb");
+  box.querySelector(".ptb-shift").textContent="Shift "+shift+" · sampai "+(shift==="pagi"?"16.00":"07.00");
+  /* tugas shift ini sudah beres: jangan tampilkan loading */
+  try{if(localStorage.getItem("ptbBeres")===k)box.hidden=true}catch(e){}
+})();
+</script>
 <div id="app-initial-loading-overlay" role="dialog" aria-modal="true" aria-live="polite">
   <div class="app-initial-loading-modal">
     <div class="app-initial-loading-icon" data-app-loading-icon>📅</div>
@@ -9181,14 +9230,15 @@ function sekarang(){
   if(!nama)try{nama=window.getAdminShiftName(k,shift)||""}catch(e){}
   return{admin:String(nama).trim()||"Admin belum diatur",shift:shift,shiftTgl:k};
 }
-function shKartu(el,admin,shift,n,kosong){
+function shKartu(el,admin,shift,n,kosong,target){
+  if(target===undefined)target=5;
   function buat(tag,kelas,teks){var e=document.createElement(tag);e.className=kelas;if(teks)e.textContent=teks;return e}
   var atas=buat("span","sh-atas"),kiri=buat("span","sh-kiri"),bar=buat("span","sh-bar"),i;
   kiri.append(buat("b","",admin),buat("small","","Shift "+shift));
-  atas.append(kiri,buat("span","sh-angka",Math.min(n,99)+"/5"));
-  for(i=0;i<5;i++)bar.append(buat("i",i<n?"isi":""));
-  el.textContent="";el.classList.toggle("sh-selesai",n>=5);
-  el.append(atas,bar);if(n>=5||kosong)el.append(buat("span","sh-ket",n>=5?"✓ Selesai":kosong));
+  atas.append(kiri,buat("span","sh-angka",Math.min(n,99)+"/"+target));
+  for(i=0;i<target;i++)bar.append(buat("i",i<n?"isi":""));
+  var beres=target>0&&n>=target;el.textContent="";el.classList.toggle("sh-selesai",beres);
+  el.append(atas,bar);if(beres||kosong)el.append(buat("span","sh-ket",beres?"✓ Selesai":kosong));
 }
 function grup(x){return x.shiftTgl?x.shiftTgl+"|"+x.shift+"|"+x.admin:""}
 var riw={booking:{},pemasukan:{},sparring:{}},termuat={},cek={st:"baru"},otomatis=false;
@@ -9407,11 +9457,11 @@ function gambarUs(){
 }
 window.openUploadStory=function(){muat();pantauPromo();usPop.buka();usPersen=0;usPj=0;usPn=0;usId="";siapkanJadwal();siapkanPromo()};
 function teks(el,v){if(el&&el.textContent!==v)el.textContent=v}
-function hitungTugas(){
+function hitungTugas(paksa){
   var menu=document.querySelector("#page-more .ml-tugas");
   var terlihat=[$("page-more"),pg,tp].some(function(e){return e&&!e.classList.contains("hidden")});
-  if(!terlihat&&tlPop.el.hidden)return;
-  if(window.__loyaltyFb){muat();pantauPromo()}
+  if(!paksa&&!terlihat&&tlPop.el.hidden)return;
+  if(window.__loyaltyFb){muat();pantauPromo();tlAnggota()}
   var S=sekarang(),semua=Object.keys(data).map(function(n){return data[n]});
   var lama=semua.filter(function(x){return x.jenis==="lama"}),jadwal=semua.filter(function(x){return x.jenis==="jadwal"});
   var sudahUp=jadwal.find(function(x){return x.shiftTgl===S.shiftTgl}),pagi=S.shift==="pagi";
@@ -9423,7 +9473,7 @@ function hitungTugas(){
 
   if(!menu)return;
   /* data belum lengkap: tampilkan "memuat", jangan dianggap belum selesai */
-  if(!(siap&&jagaSiap&&promo)){
+  if(!(siap&&jagaSiap&&promo&&lengkap()&&termuat.teamProfiles&&anggota)){
     menu.querySelectorAll(".ml-grid>button").forEach(function(b){b.classList.remove("tg-beres");var t=b.querySelector(".ml-hit");if(!t){t=document.createElement("span");t.className="ml-hit";b.appendChild(t)}teks(t,"…")});
     teks(menu.querySelector(".ml-label"),"…");
     var lama0=menu.querySelector(".tg-ingat");if(lama0)lama0.remove();
@@ -9432,17 +9482,18 @@ function hitungTugas(){
   var total=0,beres=0;
   menu.querySelectorAll(".ml-grid>button").forEach(function(b){
     var aksi=b.classList.contains("ml-utama")?"up":/openTimLama/.test(b.getAttribute("onclick")||"")?"lama":"baru";
-    var n=aksi==="up"?(sudahUp&&promo&&(!promo.length||data["promo_"+S.shiftTgl])?1:0):Math.min(aksi==="lama"?nLama:nBaru,5),target=aksi==="up"?1:5,ok=n>=target;
+    var n=aksi==="up"?(sudahUp&&promo&&(!promo.length||data["promo_"+S.shiftTgl])?1:0):Math.min(aksi==="lama"?nLama:nBaru,5),target=aksi==="up"?1:aksi==="lama"?tlHitung().target:5,ok=n>=target;
     var info=aksi==="up"&&!pagi; /* shift malam: tetap tampil, tidak ikut dihitung */
     if(!info){total++;if(ok)beres++}
     b.classList.toggle("tg-beres",ok);
     var t=b.querySelector(".ml-hit");if(!t){t=document.createElement("span");t.className="ml-hit";b.appendChild(t)}
-    teks(t,ok?"✓":info?"–":aksi==="up"?"›":n+"/5");
+    teks(t,ok?"✓":info?"–":aksi==="up"?"›":n+"/"+target);
   });
   teks(menu.querySelector(".ml-label"),beres+"/"+total);
   ingatTugas(menu,beres,total,S);
 }
 setInterval(function(){try{hitungTugas()}catch(e){console.error(e)}},1000);
+window.__hitungTugas=function(){hitungTugas(true)}; /* dipakai pop-up tugas saat aplikasi dibuka */
 /* pengingat tugas shift: sisa waktu kalau belum, apresiasi kalau selesai. Shift pagi berakhir 16.00, malam 07.00 */
 window.__shiftSekarang=sekarang;
 function ingatTugas(menu,beres,total,S){
@@ -9464,15 +9515,22 @@ function ingatTugas(menu,beres,total,S){
   if(el.className!==kelas)el.className=kelas;
   teks(el.firstChild,judul);teks(el.lastChild,isi);
 }
+/* target = 5, atau sebanyak tim yang masih bisa dikirimi kalau kurang dari 5 */
+var tlCache=null;
+function tlHitung(segar){
+  var S=sekarang(),k=S.shiftTgl+S.shift;
+  if(!segar&&tlCache&&tlCache.k===k&&Date.now()-tlCache.t<2000)return tlCache;
+  var sudah=Object.keys(data).filter(function(n){var x=data[n];return x.jenis==="lama"&&x.shiftTgl===S.shiftTgl&&x.shift===S.shift});
+  var sisa=tlData().list.filter(function(g){var h=data[g.wa];return !(h&&Date.now()-h.tgl<=30*864e5)}).slice(0,Math.max(0,5-sudah.length));
+  return tlCache={k:k,t:Date.now(),sudah:sudah,sisa:sisa,target:Math.min(5,sudah.length+sisa.length)};
+}
 function tlRender(){
   if(tp.classList.contains("hidden"))return;
   var box=$("tl-list");box.textContent="";
   if(!(siap&&lengkap()&&anggota)){$("tl-info").textContent="Memuat data tim...";return}
-  var d=tlData(),S=sekarang();
-  var sudah=Object.keys(data).filter(function(n){var x=data[n];return x.jenis==="lama"&&x.shiftTgl===S.shiftTgl&&x.shift===S.shift});
-  var sisa=d.list.filter(function(g){var h=data[g.wa];return !(h&&Date.now()-h.tgl<=30*864e5)}).slice(0,Math.max(0,5-sudah.length));
-  $("tl-info").style.setProperty("--p",Math.min(sudah.length,5)/5);
-  shKartu($("tl-info"),S.admin,S.shift,sudah.length,sisa.length?"":"Tidak ada tim lagi untuk dikirimi");
+  var h=tlHitung(true),S=sekarang(),sudah=h.sudah,sisa=h.sisa;
+  $("tl-info").style.setProperty("--p",h.target?Math.min(sudah.length/h.target,1):0);
+  shKartu($("tl-info"),S.admin,S.shift,sudah.length,sisa.length||(h.target&&sudah.length>=h.target)?"":"Tidak ada tim lagi untuk dikirimi",h.target);
   function baris(nama,ket,label,aksi){
     var r=document.createElement("div"),a=document.createElement("div"),n=document.createElement("b"),k=document.createElement("small"),t=document.createElement("button");
     r.className="tl-row";n.textContent=String(nama).toUpperCase();k.textContent=ket;a.append(n,k);t.type="button";t.textContent=label;t.disabled=!aksi;t.onclick=aksi;r.append(a,t);box.appendChild(r);
@@ -10140,6 +10198,81 @@ html body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8
 html body:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13):not(#y14):not(#y15):not(#y16):not(#y17):not(#y18):not(#y19):not(#y20):not(#y21):not(#y22):not(#y23):not(#y24):not(#y25):not(#y26):not(#y27):not(#y28):not(#y29):not(#y30):not(#y31):not(#y32):not(#y33):not(#y34):not(#y35):not(#y36):not(#y37):not(#y38):not(#y39):not(#y40):not(#y41):not(#y42):not(#y43):not(#y44):not(#y45):not(#y46):not(#y47):not(#y48):not(#y49):not(#y50):not(#y51):not(#y52):not(#y53):not(#y54):not(#y55):not(#y56):not(#y57):not(#y58):not(#y59):not(#y60):not(#y61):not(#y62):not(#y63):not(#y64):not(#y65):not(#y66):not(#y67):not(#y68):not(#y69):not(#y70):not(#y71):not(#y72):not(#y73):not(#y74):not(#y75):not(#y76):not(#y77):not(#y78):not(#y79):not(#y80):not(#y81):not(#y82):not(#y83):not(#y84):not(#y85):not(#y86):not(#y87):not(#y88):not(#y89):not(#y90):not(#y91):not(#y92):not(#y93):not(#y94):not(#y95):not(#y96):not(#y97):not(#y98):not(#y99):not(#y100) #page-minuman .minuman-summary-card strong{font-size:20px!important;font-weight:900!important;line-height:1.2!important}
 }
 </style>
+<script id="popup-tugas-buka-v1-js">
+/* Pop-up tugas admin yang belum selesai, muncul setiap aplikasi dibuka.
+   "Nanti" hanya menutup untuk kali ini. Status tugas dibaca dari kartu "Tugas shift" di menu Lainnya. */
+(function(){
+  var JEDA=5*60*1000; /* kembali ke aplikasi setelah ditinggal 5 menit = dianggap buka lagi */
+  var box=document.getElementById("ptb"),perlu=!window.__ptbNanti,keluarPada=0;
+  function belum(){
+    if(!window.__hitungTugas)return null;
+    window.__hitungTugas();
+    var tombol=[].slice.call(document.querySelectorAll("#page-more .ml-tugas .ml-grid>button"));
+    if(!tombol.length)return null;
+    var hasil=[],memuat=false;
+    tombol.forEach(function(b){
+      var h=b.querySelector(".ml-hit"),j=b.querySelector("b"),t=h?h.textContent:"…";
+      if(t==="…")memuat=true;
+      else if(!b.classList.contains("tg-beres")&&t!=="–")hasil.push({judul:j.textContent.trim(),ket:t==="›"?"Belum":t,tombol:b});
+    });
+    return memuat?null:hasil;
+  }
+  function tutup(){perlu=false;box.hidden=true}
+  /* tombol Kerjakan aktif setelah menu aplikasi siap dipakai */
+  function siapDibuka(){return typeof window.showPage==="function"&&!document.getElementById("app-initial-loading-overlay")}
+  function aktifkan(){var k=box.querySelector(".ptb-kerja");if(k)k.disabled=!siapDibuka()}
+  function ingat(beres){try{var S=window.__shiftSekarang();if(beres)localStorage.setItem("ptbBeres",S.shiftTgl+S.shift);else localStorage.removeItem("ptbBeres")}catch(e){}}
+  box.querySelector(".ptb-nanti").onclick=tutup;
+  box.querySelector(".ptb-kerja").onclick=function(){kerjakan()};
+  function kerjakan(t){
+    tutup();
+    if(typeof window.toggleQuickMore==="function")window.toggleQuickMore(true);
+    if(t)t.tombol.click();
+  }
+  function el(tag,kelas,teks){var e=document.createElement(tag);if(kelas)e.className=kelas;if(teks)e.textContent=teks;if(tag==="button")e.type="button";return e}
+  var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var IKON={papan:'<path d="M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/>',
+    "Upload story":'<path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+    "Ajak tim baru":'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6m-3-3h6"/>',
+    "Promo tim lama":'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>'};
+  function ikon(kelas,nama){var e=el("span",kelas);e.innerHTML=SVG+(IKON[nama]||IKON.papan)+"</svg>";return e}
+  function gambar(daftar){
+    var kunci=daftar?JSON.stringify(daftar.map(function(t){return[t.judul,t.ket]})):"memuat";
+    if(!box.hidden&&box.dataset.k===kunci)return;
+    box.dataset.k=kunci;box.textContent="";
+    var kartu=el("div","ptb-kartu"),kepala=el("div","ptb-kepala"),isi=el("div","ptb-isi"),aksi=el("div","ptb-aksi");
+    var nanti=el("button","ptb-nanti","Nanti saja"),kerja=el("button","ptb-kerja","Kerjakan sekarang");
+    var S=window.__shiftSekarang&&window.__shiftSekarang();
+    kepala.append(ikon("ptb-lambang","papan"),el("h3","",daftar?"Tugas belum selesai":"Tugas admin"),el("p","",daftar?"Ada "+daftar.length+" tugas yang menunggu kamu":"Memeriksa tugas…"));
+    if(S)kepala.appendChild(el("span","ptb-shift","Shift "+S.shift+" · sampai "+(S.shift==="pagi"?"16.00":"07.00")));
+    if(!daftar)isi.appendChild(el("div","ptb-muat"));
+    (daftar||[]).forEach(function(t){
+      var r=el("button","ptb-tugas"),teks=el("span","ptb-teks"),n=/^(\d+)\/(\d+)$/.exec(t.ket);
+      teks.append(el("b","",t.judul),el("small","",n?n[1]+" dari "+n[2]+" terkirim":"Belum diupload"));
+      if(n){var g=el("span","ptb-garis"),i=el("i");i.style.width=(n[1]/n[2]*100)+"%";g.appendChild(i);teks.appendChild(g)}
+      r.append(ikon("ptb-ikon",t.judul),teks,el("span","ptb-panah","›"));r.onclick=function(){kerjakan(t)};isi.appendChild(r);
+    });
+    nanti.onclick=tutup;kerja.onclick=function(){kerjakan()}; /* tombol utama: cukup buka menu Lainnya */
+    aksi.append(kerja,nanti);kartu.append(kepala,isi,aksi);box.appendChild(kartu);box.hidden=false;aktifkan();
+  }
+  function periksa(){
+    var terbuka=!box.hidden;
+    if(document.hidden||(!perlu&&!terbuka))return;
+    var daftar=belum(); /* sekaligus mulai memuat data, tanpa perlu membuka menu Lainnya */
+    if(terbuka)aktifkan();
+    if(!daftar)return; /* data belum datang: pop-up tetap menampilkan loading */
+    perlu=false;ingat(!daftar.length);
+    if(daftar.length)gambar(daftar);else box.hidden=true;
+  }
+  periksa();
+  setInterval(periksa,300);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){keluarPada=Date.now();return}
+    var sedangKerja=document.querySelector(".tg-pop:not([hidden])");
+    if(keluarPada&&Date.now()-keluarPada>=JEDA&&!sedangKerja)perlu=true;
+  });
+})();
+</script>
 </body>
 
 
